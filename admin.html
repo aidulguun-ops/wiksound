@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wiksound Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:system-ui,Arial;background:#0f0f14;color:#fff;padding:20px}
+.wrap{max-width:900px;margin:0 auto}
+h1{margin:0 0 6px}.muted{color:#aaa;font-size:13px;line-height:1.5}
+.card{background:#1a1a22;border:1px solid #2a2a35;border-radius:16px;padding:16px;margin-top:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input{padding:12px;border-radius:12px;border:1px solid #333;background:#101018;color:#fff;font-size:14px;flex:1;min-width:180px}
+.btn{border:0;cursor:pointer;padding:10px 16px;border-radius:999px;font-weight:700;font-size:13px}
+.btn-green{background:#c8ff2e;color:#111}.btn-dark{background:#2a2a35;color:#fff}.btn-red{background:#ff4444;color:#fff}.btn-blue{background:#3b82f6;color:#fff}
+.sound{background:#1a1a22;border:1px solid #2a2a35;border-radius:14px;padding:14px;margin-top:12px}
+.sound.playing{border-color:#c8ff2e}
+.badge{font-size:11px;background:#2a2a35;padding:4px 8px;border-radius:999px;color:#ccc}
+audio{width:100%;margin-top:8px}
+.lock{text-align:center;padding:60px 20px}.lock input{max-width:260px;text-align:center;font-size:18px;letter-spacing:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="lock" class="lock card">
+    <h1>🔒 Wiksound Admin</h1>
+    <p class="muted">Нууц үгээ оруулна уу. Энэ хуудас сайтад холбоогүй, зөвхөн шууд хаягаар орно.</p>
+    <div class="row" style="justify-content:center"><input type="password" id="passInput" placeholder="••••"><button class="btn btn-green" onclick="unlock()">Нэвтрэх</button></div>
+    <p id="passErr" class="muted" style="color:#ff7777;display:none">Нууц үг буруу байна.</p>
+    <p class="muted" style="font-size:12px">Анхны нууц үг: <b>wiksound123</b> — доорх кодноос сольж болно.</p>
+  </div>
+
+  <div id="admin" style="display:none">
+    <h1>🎛️ Wiksound Admin</h1>
+    <p class="muted">Сонсох, нэр солих, нэг товчоор устгах. Энэ хуудас index.html-тэй холбогдоогүй.</p>
+    <div class="row card"><input id="search" placeholder="Дуу хайх..."><button class="btn btn-green" onclick="loadSounds()">🔄 Шинэчлэх</button></div>
+    <p id="count" class="muted"></p>
+    <div id="list"></div>
+  </div>
+</div>
+<script>
+// ===== ТОХИРУУЛГА — ЭНД СОЛИХ =====
+const SUPABASE_URL = "https://fbdsawpsijehxywagnnl.supabase.co";
+const SUPABASE_ANON_KEY = "YOUR_PUBLISHABLE_KEY_HERE";
+const ADMIN_PASSWORD = "wiksound123"; // хүссэн нууц үгээрээ солиорой
+// ===================================
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let all = []; let curAudio=null, curId=null;
+function unlock(){
+  if(document.getElementById('passInput').value === ADMIN_PASSWORD){
+    document.getElementById('lock').style.display='none';
+    document.getElementById('admin').style.display='block';
+    loadSounds();
+  } else { document.getElementById('passErr').style.display='block'; }
+}
+window.unlock = unlock;
+document.getElementById('passInput').addEventListener('keydown', e=>{ if(e.key==='Enter') unlock(); });
+function esc(t){ return String(t||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+async function loadSounds(){
+  const {data,error} = await client.from('sounds').select('*').order('created_at',{ascending:false});
+  if(error){ document.getElementById('list').innerHTML="<p class='muted'>Алдаа: "+error.message+"</p>"; return; }
+  all = data||[]; render();
+}
+window.loadSounds = loadSounds;
+function render(){
+  const q = document.getElementById('search').value.toLowerCase();
+  const list = all.filter(s=>s.title.toLowerCase().includes(q));
+  document.getElementById('count').textContent = list.length+" дуу байна";
+  if(!list.length){ document.getElementById('list').innerHTML="<p class='muted'>Дуу алга.</p>"; return; }
+  document.getElementById('list').innerHTML = list.map(s=>`
+    <div class="sound ${s.id===curId?'playing':''}">
+      <div class="row" style="justify-content:space-between"><span class="badge">${esc(s.category||'Бусад')}</span><span class="muted">${new Date(s.created_at).toLocaleDateString('mn-MN')}</span></div>
+      <div class="row" style="margin-top:10px"><input id="title-${s.id}" value="${esc(s.title)}"><button class="btn btn-blue" onclick="renameSound('${s.id}')">✏️ Нэр солих</button></div>
+      <audio controls preload="none" src="${s.file_url}"></audio>
+      <div class="row" style="margin-top:8px">
+        <button class="btn btn-green" onclick="playSound('${s.id}','${s.file_url}')">▶ Сонсох</button>
+        <a href="${s.file_url}" download style="text-decoration:none"><button class="btn btn-dark">⬇ Татах</button></a>
+        <button class="btn btn-red" onclick="deleteSound('${s.id}','${esc(s.file_name||'')}','${esc(s.title)}')">🗑 Устгах</button>
+      </div>
+    </div>`).join('');
+}
+document.getElementById('search').oninput = render;
+function playSound(id,url){ if(curAudio&&curId===id){curAudio.pause();curAudio=null;curId=null;render();return;} if(curAudio) curAudio.pause(); curAudio=new Audio(url); curId=id; curAudio.play(); curAudio.onended=()=>{curId=null;render();}; render(); } window.playSound=playSound;
+async function renameSound(id){
+  const el=document.getElementById('title-'+id); const newTitle=el.value.trim();
+  if(!newTitle){ alert("Нэр хоосон байж болохгүй"); return; }
+  const {error}=await client.from('sounds').update({title:newTitle}).eq('id',id);
+  if(error){ alert("Алдаа: "+error.message); return; }
+  alert("✅ Нэр солигдлоо: "+newTitle); loadSounds();
+} window.renameSound=renameSound;
+async function deleteSound(id,fileName,title){
+  if(!confirm('Устгах уу?\n"'+title+'"')) return;
+  if(fileName){ await client.storage.from('sounds').remove([fileName]); }
+  const {error}=await client.from('sounds').delete().eq('id',id);
+  if(error){ alert("Алдаа: "+error.message+"\n\nSQL дээр delete/update policy нэмсэн эсэхээ шалгаарай."); return; }
+  alert("🗑 Устгалаа"); loadSounds();
+} window.deleteSound=deleteSound;
+</script>
+</body>
+</html>
