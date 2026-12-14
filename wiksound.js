@@ -10,6 +10,10 @@ const pills = byId("pills");
 const catalogState = byId("catalogState");
 const catalogMessage = byId("catalogMessage");
 const catalogAction = byId("catalogAction");
+const weeklySection = byId("weeklySection");
+const weeklyNotice = byId("weeklyNotice");
+const weeklyTracks = byId("weeklyTracks");
+const favoritesToggle = byId("favoritesToggle");
 const reportDialog = byId("reportDialog");
 const uploadDialog = byId("uploadDialog");
 const uploadForm = byId("uploadForm");
@@ -22,6 +26,12 @@ const seek = byId("playerSeek");
 const volume = byId("playerVolume");
 const allCategories = ["Бүгд", ...categories];
 const audioTypes = { mp3: "audio/mpeg", wav: "audio/wav", ogg: "audio/ogg" };
+const favoritesKey = "wiksound:favorites";
+const browserKeyStorage = "wiksound:play-browser";
+const uuidPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+const playDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ulaanbaatar" });
+const playCountFormat = new Intl.NumberFormat("mn-MN");
+const recordedPlays = new Set();
 const soundFields = "public_id,title,category,keywords,source,created_at,file_url,file_name,storage_bucket";
 const requestedId = new URLSearchParams(location.search).get("sound");
 let allSounds = [];
@@ -38,6 +48,12 @@ let sourceExpiresAt = 0;
 let playbackLoading = false;
 let playbackRequest = 0;
 let feedbackTimer;
+let favorites = readFavorites();
+let showFavorites = false;
+let browserKey;
+let weeklyPlays = null;
+let weeklyFailed = false;
+let weeklyRequest = 0;
 
 function soundPage(id) {
   const url = new URL(location.pathname, location.origin);
@@ -52,8 +68,68 @@ function soundCategory(sound) {
 function filteredSounds() {
   return allSounds.filter((sound) => sound.public_id !== detailSound?.public_id
     && (activeCategory === allCategories[0] || soundCategory(sound) === activeCategory)
+    && (!showFavorites || favorites.has(sound.public_id))
     && soundMatches(sound, search.value));
 }
+
+function readFavorites() {
+  try {
+    const ids = JSON.parse(localStorage.getItem(favoritesKey));
+    if (Array.isArray(ids)) return new Set(ids.filter((id) => typeof id === "string" && uuidPattern.test(id)));
+  } catch {
+    // Browsing still works without persistent storage.
+  }
+  return new Set();
+}
+
+function updateFavoriteButton(button) {
+  const saved = favorites.has(button.dataset.favoriteSound);
+  button.textContent = saved ? "♥" : "♡";
+  button.setAttribute("aria-pressed", saved);
+  button.title = saved ? "Дуртай дуунаас хасах" : "Дуртай дуунд хадгалах";
+}
+
+function updateFavorites() {
+  document.querySelectorAll("[data-favorite-sound]").forEach(updateFavoriteButton);
+}
+
+function favoriteButton(sound) {
+  const button = action(null, () => {
+    const saved = favorites.has(sound.public_id);
+    if (saved) favorites.delete(sound.public_id);
+    else favorites.add(sound.public_id);
+    let message = saved ? "Дуртай дуунаас хаслаа." : "Дуртай дуунд хадгаллаа.";
+    try {
+      localStorage.setItem(favoritesKey, JSON.stringify([...favorites]));
+    } catch {
+      message += " Энэ үйлдэл зөвхөн нээлттэй хуудсанд хүчинтэй.";
+    }
+    updateFavorites();
+    if (showFavorites) {
+      const focused = document.activeElement === button;
+      renderList();
+      if (focused && !button.isConnected) {
+        (grid.querySelector("[data-favorite-sound]") || favoritesToggle).focus();
+      }
+    }
+    notify(message);
+  }, "icon-button favorite-button");
+  button.dataset.favoriteSound = sound.public_id;
+  button.setAttribute("aria-label", "Дуртай дуугаар тэмдэглэх · " + sound.title);
+  updateFavoriteButton(button);
+  return button;
+}
+
+favoritesToggle.onclick = () => {
+  showFavorites = !showFavorites;
+  renderList();
+};
+window.addEventListener("storage", (event) => {
+  if (event.key !== favoritesKey && event.key !== null) return;
+  favorites = readFavorites();
+  if (showFavorites) renderList();
+  updateFavorites();
+});
 
 function selectCategory(button, category) {
   const previous = pills.querySelector(".active");
@@ -97,6 +173,37 @@ function updatePlayButtons() {
     else button.textContent = playing ? "" : "▶";
     button.setAttribute("aria-label", button.dataset.soundTitle ? label + " · " + button.dataset.soundTitle : label);
     button.closest(".sound")?.classList.toggle("playing", playing);
+  }
+}
+
+function getBrowserKey() {
+  if (browserKey) return browserKey;
+  browserKey = crypto.randomUUID();
+  try {
+    const stored = localStorage.getItem(browserKeyStorage);
+    if (stored && uuidPattern.test(stored)) browserKey = stored;
+    else localStorage.setItem(browserKeyStorage, browserKey);
+  } catch {
+    // A session-only key still avoids repeat counts in the same tab.
+  }
+  return browserKey;
+}
+
+async function recordPlay() {
+  if (!currentSound || audio.paused) return;
+  const id = currentSound.public_id;
+  const key = playDay.format(new Date()) + ":" + id;
+  if (recordedPlays.has(key)) return;
+  recordedPlays.add(key);
+  try {
+    const { error } = await client.rpc("wiksound_record_play", {
+      sound_key: id,
+      browser_key: getBrowserKey(),
+    });
+    if (error) throw error;
+    await loadWeekly();
+  } catch {
+    recordedPlays.delete(key);
   }
 }
 
@@ -169,6 +276,7 @@ async function playSound(sound, restart = false) {
 }
 
 for (const eventName of ["play", "pause", "ended"]) audio.addEventListener(eventName, updatePlayButtons);
+audio.addEventListener("playing", recordPlay);
 for (const eventName of ["loadedmetadata", "durationchange", "timeupdate"]) {
   audio.addEventListener(eventName, updateTimeline);
 }
@@ -195,7 +303,7 @@ audio.addEventListener("volumechange", () => {
 playerToggle.onclick = () => { if (currentSound) playSound(currentSound); };
 byId("playerClose").onclick = () => {
   const trigger = [...document.querySelectorAll("[data-play-sound]")]
-    .find((button) => button.dataset.playSound === currentSound?.public_id);
+    .find((button) => button.dataset.playSound === currentSound?.public_id && !button.closest("[hidden]"));
   pausePlayback();
   currentSound = null;
   clearPlayerSource();
@@ -257,7 +365,7 @@ function soundActions(sound, showShareLabel = false) {
     })
   );
   menu.append(summary, options);
-  actions.append(copyControl, menu);
+  actions.append(favoriteButton(sound), copyControl, menu);
   return actions;
 }
 
@@ -312,6 +420,68 @@ function renderSound(sound) {
   return card;
 }
 
+function renderWeeklySound(sound, plays) {
+  const card = element("article", null, "sound sound-row weekly-track");
+  card.dataset.weeklyId = sound.public_id;
+  const play = soundPlayButton(sound);
+  const save = favoriteButton(sound);
+  const title = element("a", sound.title, "panel-title");
+  title.href = soundPage(sound.public_id);
+  play.dataset.weeklyAction = "play";
+  title.dataset.weeklyAction = "link";
+  save.dataset.weeklyAction = "favorite";
+  const info = element("div", null, "sound-info");
+  info.append(title, element("span", playCountFormat.format(plays) + " тоглуулалт", "small"));
+  card.append(play, info, save);
+  return card;
+}
+
+function hasFilters() {
+  return showFavorites || activeCategory !== allCategories[0] || Boolean(search.value.trim());
+}
+
+function renderWeekly() {
+  weeklySection.hidden = requestedId !== null || hasFilters() || loading || loadFailed;
+  if (weeklySection.hidden) return;
+  const soundsById = new Map(allSounds.map((sound) => [sound.public_id, sound]));
+  const tracks = (weeklyPlays || []).flatMap((item) => {
+    const sound = soundsById.get(item.sound_id);
+    return sound ? [renderWeeklySound(sound, item.play_count)] : [];
+  });
+  const focused = document.activeElement;
+  const focusedId = focused?.closest("[data-weekly-id]")?.dataset.weeklyId;
+  const scrollLeft = weeklyTracks.scrollLeft;
+  weeklyTracks.replaceChildren(...tracks);
+  weeklyTracks.hidden = !tracks.length;
+  weeklyTracks.scrollLeft = scrollLeft;
+  weeklyNotice.hidden = Boolean(tracks.length);
+  if (!tracks.length) {
+    weeklyNotice.textContent = weeklyFailed ? "Түгээмэл дуунуудыг ачаалж чадсангүй."
+      : weeklyPlays === null ? "Тоглуулалтыг ачаалж байна…" : "Одоогоор жагсаах дуу алга.";
+  }
+  if (focusedId) {
+    const current = tracks.find((track) => track.dataset.weeklyId === focusedId);
+    (current?.querySelector('[data-weekly-action="' + focused.dataset.weeklyAction + '"]') || favoritesToggle)
+      .focus({ preventScroll: true });
+  }
+  updatePlayButtons();
+}
+
+async function loadWeekly() {
+  const request = ++weeklyRequest;
+  try {
+    const { data, error } = await client.rpc("wiksound_weekly_popular");
+    if (error) throw error;
+    if (request === weeklyRequest) {
+      weeklyPlays = data || [];
+      weeklyFailed = false;
+    }
+  } catch {
+    if (request === weeklyRequest) weeklyFailed = true;
+  }
+  if (request === weeklyRequest) renderWeekly();
+}
+
 function renderDetail(sound) {
   const card = element("article");
   const title = element("h1", sound.title);
@@ -350,11 +520,15 @@ function updateSearch() {
 function resetFilters() {
   search.value = "";
   clearSearch.hidden = true;
+  showFavorites = false;
   selectCategory(pills.querySelector("button"), allCategories[0]);
   search.focus();
 }
 
 function renderList() {
+  favoritesToggle.setAttribute("aria-pressed", showFavorites);
+  byId("favoritesMark").textContent = showFavorites ? "♥" : "♡";
+  renderWeekly();
   const count = byId("count");
   count.textContent = "";
   if (loading) {
@@ -374,13 +548,15 @@ function renderList() {
     return;
   }
   const list = filteredSounds();
-  const filtered = activeCategory !== allCategories[0] || Boolean(search.value.trim());
+  const filtered = hasFilters();
   const related = detailSound && !filtered ? list.filter((sound) => soundCategory(sound) === soundCategory(detailSound)) : [];
   if (detailSound) {
     byId("libraryTitle").textContent = related.length && related.length === list.length ? "Ижил ангиллын дуу" : "Бусад дуу";
   }
   if (!list.length) {
-    if (filtered) showCatalogState("Тохирох дуу олдсонгүй.", "Шүүлтүүр арилгах", resetFilters);
+    if (showFavorites && !allSounds.some((sound) => favorites.has(sound.public_id))) {
+      showCatalogState("Дуртай дуу хадгалаагүй байна.", "Бүх дуу харах", resetFilters);
+    } else if (filtered) showCatalogState("Тохирох дуу олдсонгүй.", "Шүүлтүүр арилгах", resetFilters);
     else showCatalogState(detailSound ? "Сонсох өөр дуу алга." : "Нийтлэгдсэн дуу алга.");
     return;
   }
@@ -400,7 +576,7 @@ async function loadDetail() {
   if (requestedId === null) return;
   detail.hidden = false;
   detail.replaceChildren(element("p", "Дууг ачаалж байна…", "muted detail-message"));
-  if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(requestedId)) {
+  if (!uuidPattern.test(requestedId)) {
     detail.textContent = "Ийм дуу олдсонгүй.";
     return;
   }
@@ -599,3 +775,4 @@ byId("randomBtn").onclick = () => {
 renderPills();
 renderList();
 Promise.all([loadCatalog(), loadDetail()]).then(renderList);
+if (requestedId === null) loadWeekly();
