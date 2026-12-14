@@ -5,6 +5,11 @@ const grid = byId("grid");
 const detail = byId("detail");
 const feedback = byId("feedback");
 const search = byId("search");
+const clearSearch = byId("clearSearch");
+const pills = byId("pills");
+const catalogState = byId("catalogState");
+const catalogMessage = byId("catalogMessage");
+const catalogAction = byId("catalogAction");
 const reportDialog = byId("reportDialog");
 const uploadDialog = byId("uploadDialog");
 const uploadForm = byId("uploadForm");
@@ -24,6 +29,7 @@ let activeCategory = allCategories[0];
 let detailSound = null;
 let loading = true;
 let loadFailed = false;
+let catalogRequest = 0;
 let selectedFile;
 let submission;
 let reportSound;
@@ -39,28 +45,36 @@ function soundPage(id) {
   return url.href;
 }
 
+function soundCategory(sound) {
+  return sound.category || "Бусад";
+}
+
 function filteredSounds() {
-  const sounds = allSounds.filter((sound) => sound.public_id !== detailSound?.public_id
-    && (activeCategory === allCategories[0] || sound.category === activeCategory)
+  return allSounds.filter((sound) => sound.public_id !== detailSound?.public_id
+    && (activeCategory === allCategories[0] || soundCategory(sound) === activeCategory)
     && soundMatches(sound, search.value));
-  if (!detailSound || activeCategory !== allCategories[0] || search.value.trim()) return sounds;
-  const sameCategory = (sound) => Number(sound.category === detailSound.category);
-  return sounds.sort((left, right) => sameCategory(right) - sameCategory(left));
+}
+
+function selectCategory(button, category) {
+  const previous = pills.querySelector(".active");
+  previous.classList.remove("active");
+  previous.setAttribute("aria-pressed", "false");
+  activeCategory = category;
+  button.classList.add("active");
+  button.setAttribute("aria-pressed", "true");
+  // Scroll the category strip independently of the sticky search bar.
+  const stripBounds = pills.getBoundingClientRect();
+  const buttonBounds = button.getBoundingClientRect();
+  const left = buttonBounds.left - stripBounds.left - 6;
+  const right = buttonBounds.right - stripBounds.right + 6;
+  if (left < 0 || right > 0) pills.scrollLeft += left < 0 ? left : right;
+  renderList();
 }
 
 function renderPills() {
-  const pills = byId("pills");
   pills.replaceChildren(...allCategories.map((category) => {
     const selected = category === activeCategory;
-    const button = action(category, () => {
-      activeCategory = category;
-      const previous = pills.querySelector(".active");
-      previous.classList.remove("active");
-      previous.setAttribute("aria-pressed", "false");
-      button.classList.add("active");
-      button.setAttribute("aria-pressed", "true");
-      renderList();
-    }, selected ? "pill active" : "pill");
+    const button = action(category, () => selectCategory(button, category), selected ? "pill active" : "pill");
     button.setAttribute("aria-pressed", selected);
     return button;
   }));
@@ -77,8 +91,10 @@ function updatePlayButtons() {
   for (const button of document.querySelectorAll("[data-play-sound], #playerToggle")) {
     const playing = active && (button === playerToggle || button.dataset.playSound === currentSound.public_id);
     button.classList.toggle("is-playing", playing);
-    button.textContent = playing ? "" : "▶";
     const label = playing ? "Түр зогсоох" : "Тоглуулах";
+    const textLabel = button.querySelector(".play-label");
+    if (textLabel) textLabel.textContent = label;
+    else button.textContent = playing ? "" : "▶";
     button.setAttribute("aria-label", button.dataset.soundTitle ? label + " · " + button.dataset.soundTitle : label);
     button.closest(".sound")?.classList.toggle("playing", playing);
   }
@@ -188,16 +204,6 @@ byId("playerClose").onclick = () => {
   (trigger || search).focus();
 };
 
-async function copySoundLink(sound) {
-  const url = soundPage(sound.public_id);
-  try {
-    await navigator.clipboard.writeText(url);
-    notify("Дууны хуудасны холбоосыг хууллаа.");
-  } catch {
-    window.prompt("Дууны холбоос", url);
-  }
-}
-
 async function downloadSound(sound) {
   try {
     const link = element("a");
@@ -211,11 +217,26 @@ async function downloadSound(sound) {
   }
 }
 
-function soundActions(sound) {
+function soundActions(sound, showShareLabel = false) {
   const actions = element("div", null, "sound-actions");
-  const copy = action("🔗", () => copySoundLink(sound), "icon-button");
+  const copyControl = element("div", null, "copy-control");
+  const copyStatus = element("span", null, "copy-status");
+  copyStatus.setAttribute("role", "status");
+  let copyTimer;
+  const copy = action(showShareLabel ? "Линк хуулах" : "🔗", async () => {
+    const url = soundPage(sound.public_id);
+    try {
+      await navigator.clipboard.writeText(url);
+      clearTimeout(copyTimer);
+      copyStatus.textContent = "Холбоосыг хууллаа.";
+      copyTimer = setTimeout(() => { copyStatus.textContent = ""; }, 3500);
+    } catch {
+      window.prompt("Дууны холбоос", url);
+    }
+  }, showShareLabel ? "btn btn-dark" : "icon-button");
   copy.setAttribute("aria-label", "Линк хуулах");
   copy.title = "Линк хуулах";
+  copyControl.append(copy, copyStatus);
   const menu = element("details", null, "sound-menu");
   const summary = element("summary", "⋯", "icon-button");
   summary.setAttribute("aria-label", "Дууны бусад үйлдэл");
@@ -236,7 +257,7 @@ function soundActions(sound) {
     })
   );
   menu.append(summary, options);
-  actions.append(copy, menu);
+  actions.append(copyControl, menu);
   return actions;
 }
 
@@ -254,24 +275,50 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-function renderSound(sound, selected = false) {
-  const card = element("article", null, selected ? "sound-detail" : "sound");
-  const row = element("div", null, "sound-row");
-  const info = element("div", null, "sound-info");
+function soundMeta(sound) {
   const meta = element("div", null, "sound-meta");
-  meta.append(element("span", sound.category || "Бусад", "badge"));
+  meta.append(element("span", soundCategory(sound), "badge"));
   if (sound.created_at) {
-    meta.append(element("span", new Date(sound.created_at).toLocaleDateString("mn-MN"), "small"));
+    const date = new Date(sound.created_at);
+    const label = [date.getFullYear(), date.getMonth() + 1, date.getDate()].join(".");
+    const published = element("time", label, "small sound-date");
+    published.dateTime = sound.created_at;
+    meta.append(published);
   }
-  const title = selected ? element("h1", sound.title) : element("a", sound.title, "panel-title");
-  if (!selected) title.href = soundPage(sound.public_id);
-  const play = action("▶", () => playSound(sound), "play");
+  return meta;
+}
+
+function soundPlayButton(sound, labelled = false) {
+  const play = action(labelled ? null : "▶", () => playSound(sound), labelled ? "btn btn-green detail-play" : "play");
   play.dataset.playSound = sound.public_id;
   play.dataset.soundTitle = sound.title;
-  info.append(title, meta);
-  row.append(play, info, soundActions(sound));
+  if (labelled) {
+    const mark = element("span", "▶", "play-mark");
+    mark.setAttribute("aria-hidden", "true");
+    play.append(mark, element("span", "Тоглуулах", "play-label"));
+  }
+  return play;
+}
+
+function renderSound(sound) {
+  const card = element("article", null, "sound");
+  const row = element("div", null, "sound-row");
+  const info = element("div", null, "sound-info");
+  const title = element("a", sound.title, "panel-title");
+  title.href = soundPage(sound.public_id);
+  info.append(title, soundMeta(sound));
+  row.append(soundPlayButton(sound), info, soundActions(sound));
   card.append(row);
-  if (selected && sound.source) {
+  return card;
+}
+
+function renderDetail(sound) {
+  const card = element("article");
+  const title = element("h1", sound.title);
+  const actions = element("div", null, "detail-actions");
+  actions.append(soundPlayButton(sound, true), soundActions(sound, true));
+  card.append(soundMeta(sound), title, actions);
+  if (sound.source) {
     const source = element("p", "Эх сурвалж · ", "muted sound-source");
     const url = httpUrl(sound.source);
     if (url) {
@@ -286,24 +333,73 @@ function renderSound(sound, selected = false) {
   return card;
 }
 
+function showCatalogState(message, label, onAction) {
+  grid.replaceChildren();
+  catalogState.hidden = false;
+  catalogMessage.textContent = message;
+  catalogAction.hidden = !label;
+  catalogAction.textContent = label || "";
+  catalogAction.onclick = onAction || null;
+}
+
+function updateSearch() {
+  clearSearch.hidden = !search.value;
+  renderList();
+}
+
+function resetFilters() {
+  search.value = "";
+  clearSearch.hidden = true;
+  selectCategory(pills.querySelector("button"), allCategories[0]);
+  search.focus();
+}
+
 function renderList() {
-  byId("count").textContent = "";
-  if (loading || loadFailed) {
-    grid.replaceChildren(element("p", loading ? "Дууны жагсаалтыг ачаалж байна…" : "Дууны жагсаалтыг ачаалж чадсангүй.", "muted"));
+  const count = byId("count");
+  count.textContent = "";
+  if (loading) {
+    showCatalogState("Дууны жагсаалтыг ачаалж байна…");
+    return;
+  }
+  if (loadFailed) {
+    showCatalogState("Дууны жагсаалтыг ачаалж чадсангүй.", "Дахин оролдох", async () => {
+      catalogMessage.focus();
+      loading = true;
+      renderList();
+      await loadCatalog();
+      const focusedMessage = document.activeElement === catalogMessage;
+      renderList();
+      if (focusedMessage) (loadFailed ? catalogAction : search).focus();
+    });
     return;
   }
   const list = filteredSounds();
-  const count = byId("count");
+  const filtered = activeCategory !== allCategories[0] || Boolean(search.value.trim());
+  const related = detailSound && !filtered ? list.filter((sound) => soundCategory(sound) === soundCategory(detailSound)) : [];
+  if (detailSound) {
+    byId("libraryTitle").textContent = related.length && related.length === list.length ? "Ижил ангиллын дуу" : "Бусад дуу";
+  }
+  if (!list.length) {
+    if (filtered) showCatalogState("Тохирох дуу олдсонгүй.", "Шүүлтүүр арилгах", resetFilters);
+    else showCatalogState(detailSound ? "Сонсох өөр дуу алга." : "Нийтлэгдсэн дуу алга.");
+    return;
+  }
+  catalogState.hidden = true;
   count.textContent = list.length + " дуу";
-  const cards = list.map((sound) => renderSound(sound));
-  grid.replaceChildren(...(cards.length ? cards : [element("p", "Тохирох дуу олдсонгүй.", "muted")]));
+  if (related.length && related.length < list.length) {
+    const rest = list.filter((sound) => soundCategory(sound) !== soundCategory(detailSound));
+    grid.replaceChildren(element("h3", "Ижил ангиллын дуу", "grid-heading"), ...related.map(renderSound),
+      element("h3", "Өөр ангиллын дуу", "grid-heading"), ...rest.map(renderSound));
+  } else {
+    grid.replaceChildren(...list.map(renderSound));
+  }
   updatePlayButtons();
 }
 
 async function loadDetail() {
   if (requestedId === null) return;
   detail.hidden = false;
-  detail.textContent = "Дууг ачаалж байна…";
+  detail.replaceChildren(element("p", "Дууг ачаалж байна…", "muted detail-message"));
   if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(requestedId)) {
     detail.textContent = "Ийм дуу олдсонгүй.";
     return;
@@ -316,22 +412,27 @@ async function loadDetail() {
   }
   detailSound = data;
   document.title = data.title + " · Wiksound";
-  detail.replaceChildren(renderSound(data, true));
+  detail.replaceChildren(renderDetail(data));
   const heading = element("h2", "Бусад дуу", "library-heading");
   heading.id = "libraryTitle";
+  heading.tabIndex = -1;
   byId("libraryTitle").replaceWith(heading);
   updatePlayButtons();
 }
 
 async function loadCatalog() {
+  const request = ++catalogRequest;
   try {
-    allSounds = await readPages(() => client.from("sounds").select(soundFields)
+    const data = await readPages(() => client.from("sounds").select(soundFields)
       .eq("status", "published").order("created_at", { ascending: false }).order("public_id"));
-    loadFailed = false;
+    if (request === catalogRequest) {
+      allSounds = data;
+      loadFailed = false;
+    }
   } catch {
-    loadFailed = true;
+    if (request === catalogRequest) loadFailed = true;
   } finally {
-    loading = false;
+    if (request === catalogRequest) loading = false;
   }
 }
 
@@ -483,7 +584,12 @@ window.copyDonation = async () => {
   }
 };
 
-search.oninput = renderList;
+search.oninput = updateSearch;
+clearSearch.onclick = () => {
+  search.value = "";
+  updateSearch();
+  search.focus();
+};
 byId("randomBtn").onclick = () => {
   const sounds = filteredSounds();
   if (!sounds.length) return;

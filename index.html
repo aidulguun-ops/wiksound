@@ -3,23 +3,28 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101013">
+<meta name="theme-color" content="#111115">
 <title>Wiksound — Монгол Meme Sound-ууд</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
   color-scheme: dark;
-  --bg: #101013;
-  --surface: #19191f;
-  --border: #303038;
+  --bg: #111115;
+  --surface: #1a1a20;
+  --panel: #202026;
+  --border: #34343c;
   --text: #f5f4f8;
-  --muted: #b0afb9;
+  --muted: #b9b8c3;
   --accent: #c8ff2e;
+  --accent-soft: #252d18;
   --error: #ffaaa4;
+  --radius: 14px;
+  --space: 12px;
   --dock-space: 0px;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+html { scroll-padding-block: 92px 118px; }
 body {
   margin: 0;
   background: var(--bg);
@@ -31,51 +36,71 @@ body.has-player { --dock-space: calc(94px + env(safe-area-inset-bottom, 0px)); }
 button, input, select, textarea { font: inherit; }
 button, summary { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.site-header { border-bottom: 1px solid var(--border); background: #131316; }
+.skip-link { position: fixed; z-index: 12; top: 8px; left: 8px; transform: translateY(calc(-100% - 16px)); text-decoration: none; }
+.skip-link:focus { transform: none; }
+.site-header { position: sticky; top: 0; z-index: 4; border-bottom: 1px solid var(--border); background: #151519; }
 .header-inner, main { max-width: 1120px; margin: 0 auto; padding-inline: 24px; }
 .header-inner { min-height: 76px; display: flex; align-items: center; gap: 24px; }
 .logo { color: var(--text); text-decoration: none; font-size: 24px; font-weight: 900; letter-spacing: -.06em; }
 .logo span { color: var(--accent); }
-.search { flex: 1; max-width: 440px; min-width: 0; }
+.search { position: relative; flex: 1; max-width: 450px; min-width: 0; }
 .search input {
   width: 100%;
   min-height: 44px;
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 9px 13px;
+  padding: 9px 50px 9px 13px;
   background: var(--surface);
   color: var(--text);
   font-size: 16px;
 }
+.search input::-webkit-search-cancel-button { appearance: none; }
+.search input::placeholder, .form-field input::placeholder { color: #a7a6b2; opacity: 1; }
+.search-clear { position: absolute; top: 0; right: 1px; }
 .header-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
 .btn { min-height: 44px; border: 1px solid transparent; border-radius: 11px; padding: 9px 14px; font-size: 14px; font-weight: 700; }
 .btn:disabled { opacity: .55; cursor: default; }
 .btn-green { background: var(--accent); color: #151810; }
 .btn-green:hover:not(:disabled) { background: #d7ff68; }
-.btn-dark { background: #24242b; color: var(--text); border-color: var(--border); }
+.btn-dark { background: var(--panel); color: var(--text); border-color: var(--border); }
 .btn-dark:hover:not(:disabled) { background: #303039; }
-main { padding-top: 34px; padding-bottom: 22px; }
-.library-heading { margin: 0 0 18px; font-size: clamp(26px, 4vw, 38px); letter-spacing: -.045em; line-height: 1.15; }
-.pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
-.pill { min-height: 40px; border: 1px solid var(--border); border-radius: 999px; padding: 6px 13px; background: var(--surface); color: var(--text); font-size: 13px; }
+main { padding-top: 32px; padding-bottom: 22px; }
+.library-heading { margin: 0 0 var(--space); font-size: clamp(26px, 4vw, 38px); font-weight: 800; letter-spacing: -.04em; line-height: 1.15; }
+.pills {
+  display: flex;
+  gap: 8px;
+  margin: 0 -6px 14px;
+  padding: 6px 6px 7px;
+  overflow-x: auto;
+  scroll-padding-inline: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: #575762 transparent;
+}
+.pill { flex: 0 0 auto; min-height: 44px; border: 1px solid var(--border); border-radius: 999px; padding: 6px 13px; background: var(--surface); color: var(--text); font-size: 13px; }
 .pill:hover { border-color: #73737e; }
-.pill.active { color: var(--accent); background: #202615; border-color: #667b37; font-weight: 700; }
+.pill.active { color: var(--accent); background: var(--accent-soft); border-color: #667b37; font-weight: 700; }
 .muted { color: var(--muted); font-size: 13px; line-height: 1.55; }
 #count { margin: 0 0 10px; }
 #count:empty { display: none; }
-.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.card, .sound { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; }
-.sound { padding: 12px; min-width: 0; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space); }
+.grid-heading { grid-column: 1 / -1; margin: 12px 0 0; font-size: 16px; font-weight: 750; }
+.grid-heading:first-child { margin-top: 0; }
+.card, .sound { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.catalog-state { padding: 24px; }
+.catalog-state p { margin: 0; color: var(--muted); }
+.catalog-state .btn { margin-top: var(--space); }
+.sound { padding: 13px; min-width: 0; }
 .sound:hover { border-color: #5a5a64; }
-.sound.playing { border-color: #819d37; background: #1d2218; }
-.sound-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.sound.playing { border-color: #819d37; background: var(--accent-soft); }
+.sound-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space); }
 .sound-info { min-width: 0; }
 .panel-title { color: inherit; text-decoration: none; overflow-wrap: anywhere; }
 .panel-title:hover { text-decoration: underline; }
-.sound-info > a { display: block; font-size: 16px; font-weight: 740; line-height: 1.25; }
+.sound-info > a { display: block; width: fit-content; font-size: 17px; font-weight: 750; line-height: 1.25; }
 .sound-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin-top: 5px; }
 .badge { color: #d0cfda; background: #292931; border-radius: 5px; padding: 2px 6px; font-size: 11px; }
 .small { color: var(--muted); font-size: 12px; }
+.sound-date { color: #a8a7b3; font-variant-numeric: tabular-nums; }
 .play, .icon-button {
   display: inline-grid;
   place-items: center;
@@ -92,6 +117,21 @@ main { padding-top: 34px; padding-bottom: 22px; }
 .icon-button { background: transparent; color: var(--text); font-size: 20px; }
 .icon-button:hover, details[open] > .icon-button { background: #292931; border-color: var(--border); }
 .sound-actions { display: flex; align-items: center; }
+.copy-control { position: relative; }
+.copy-status {
+  position: absolute;
+  z-index: 2;
+  inset: 100% 0 auto auto;
+  padding: 6px 9px;
+  border: 1px solid #51515d;
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.copy-status:empty { padding: 0; border: 0; }
 .sound-menu { position: relative; }
 .sound-menu > summary { list-style: none; }
 .sound-menu > summary::-webkit-details-marker { display: none; }
@@ -106,11 +146,24 @@ main { padding-top: 34px; padding-bottom: 22px; }
   border-radius: 10px;
   box-shadow: 0 10px 24px #0007;
 }
-.menu-options button { display: block; width: 100%; min-height: 40px; border: 0; border-radius: 6px; padding: 7px 10px; background: transparent; color: inherit; text-align: left; }
+.menu-options button { display: block; width: 100%; min-height: 44px; border: 0; border-radius: 6px; padding: 7px 10px; background: transparent; color: inherit; text-align: left; }
 .menu-options button:hover { background: #393943; }
-#detail { margin-bottom: 26px; padding: 16px; }
-#detail h1 { margin: 0; font-size: clamp(22px, 4vw, 30px); overflow-wrap: anywhere; }
-.sound-source { margin: 12px 0 0; overflow-wrap: anywhere; }
+#detail {
+  margin-bottom: 28px;
+  padding: clamp(18px, 4vw, 36px);
+  background: radial-gradient(ellipse at 90% 0%, #272f1a, transparent 67%), var(--surface);
+}
+#detail h1 { margin: 8px 0 16px; font-size: clamp(28px, 5vw, 48px); line-height: 1.13; letter-spacing: -.04em; overflow-wrap: anywhere; }
+.detail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.detail-actions .sound-actions { gap: 4px; }
+.detail-play { display: inline-flex; align-items: center; gap: 8px; }
+.play-mark { display: inline-grid; width: 15px; place-items: center; }
+.detail-play.is-playing .play-mark { font-size: 0; }
+.detail-play.is-playing .play-mark::before { content: ""; width: 5px; height: 12px; border-inline: 3px solid currentColor; }
+.detail-actions .copy-status { inset: calc(100% + 3px) auto auto 0; }
+.sound-source { margin: 16px 0 0; overflow-wrap: anywhere; }
+.sound-source a { text-decoration: underline; text-underline-offset: 3px; }
+.detail-message { margin: 0; }
 .site-notes { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
 .site-notes > div { min-width: min(100%, 240px); }
 #donation { flex: 0 1 280px; }
@@ -132,7 +185,8 @@ main { padding-top: 34px; padding-bottom: 22px; }
 .player-title { font-size: 14px; font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .player-timeline span { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .player input[type=range] { min-width: 0; accent-color: var(--accent); }
-#playerSeek { flex: 1; height: 36px; }
+#playerSeek, #playerVolume { height: 44px; }
+#playerSeek { flex: 1; }
 #playerVolume { width: 68px; }
 #feedback {
   position: fixed;
@@ -171,18 +225,19 @@ dialog h2 { margin: 0; font-size: 22px; letter-spacing: -.025em; }
 #uploadStatus[data-error] { color: var(--error); }
 
 @media (max-width: 760px) {
+  html { scroll-padding-block-start: 122px; }
+  body.has-player { --dock-space: calc(108px + env(safe-area-inset-bottom, 0px)); }
   .header-inner, main { padding-inline: 16px; }
-  .header-inner { gap: 8px 12px; flex-wrap: wrap; padding-block: 10px; }
-  .search { order: 1; flex-basis: 100%; max-width: none; }
+  .header-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; padding-block: 8px; }
+  .logo { grid-column: 1; grid-row: 1; width: fit-content; }
+  .header-actions { grid-column: 2; grid-row: 1; margin-left: 0; flex-wrap: nowrap; }
+  .search { grid-column: 1 / -1; grid-row: 2; max-width: none; }
   .header-actions .btn { padding-inline: 10px; }
-  main { padding-top: 22px; }
+  main { padding-top: 20px; }
   .grid { grid-template-columns: 1fr; }
-  .pills { flex-wrap: nowrap; overflow-x: auto; padding: 3px; margin-inline: -3px; scrollbar-width: thin; }
-  .pill { flex: 0 0 auto; }
   .player { padding: 8px 14px calc(6px + env(safe-area-inset-bottom, 0px)); }
   .player-inner { grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; }
   .player-timeline { grid-row: 2; grid-column: 1 / -1; padding-inline: 2px; }
-  #playerSeek { height: 27px; }
   #playerVolume { display: none; }
 }
 @media (max-width: 420px) {
@@ -197,10 +252,14 @@ dialog h2 { margin: 0; font-size: 22px; letter-spacing: -.025em; }
 </style>
 </head>
 <body>
+<a class="skip-link btn btn-green" href="#libraryTitle">Дууны жагсаалт руу очих</a>
 <header class="site-header">
   <div class="header-inner">
     <a class="logo" href="./">WIK<span>SOUND</span></a>
-    <div class="search"><input id="search" type="search" aria-label="Дуу хайх" placeholder="Дуу хайх… жишээ нь Сараа эгч"></div>
+    <div class="search" role="search" aria-label="Дууны сан">
+      <input id="search" type="search" aria-label="Дуу хайх" placeholder="Дуу хайх… жишээ нь Сараа эгч">
+      <button type="button" class="search-clear icon-button" id="clearSearch" aria-label="Хайлтыг цэвэрлэх" hidden>×</button>
+    </div>
     <div class="header-actions">
       <button type="button" class="btn btn-dark" id="randomBtn">Санамсаргүй</button>
       <button type="button" class="btn btn-green" id="openUpload">+ Дуу оруулах</button>
@@ -210,9 +269,13 @@ dialog h2 { margin: 0; font-size: 22px; letter-spacing: -.025em; }
 <main>
   <section id="detail" class="card" hidden aria-label="Сонгосон дуу"></section>
   <section aria-labelledby="libraryTitle">
-    <h1 class="library-heading" id="libraryTitle">Монгол мемийн дуу</h1>
-    <div class="pills" id="pills" aria-label="Дууны ангилал"></div>
+    <h1 class="library-heading" id="libraryTitle" tabindex="-1">Монгол мемийн дуу</h1>
+    <div class="pills" id="pills" role="group" aria-label="Дууны ангилал"></div>
     <p id="count" class="muted" role="status"></p>
+    <div id="catalogState" class="card catalog-state">
+      <p id="catalogMessage" role="status" tabindex="-1">Дууны жагсаалтыг ачаалж байна…</p>
+      <button type="button" class="btn btn-dark" id="catalogAction" hidden></button>
+    </div>
     <div class="grid" id="grid"></div>
   </section>
 
@@ -280,7 +343,7 @@ dialog h2 { margin: 0; font-size: 22px; letter-spacing: -.025em; }
       <p style="margin:6px 0;font-size:18px;font-weight:900;letter-spacing:.5px">11003800 8099119955</p>
       <p style="margin:0;font-size:13px">Баянмөнх Дөлгөөн</p>
       <p style="margin:6px 0 12px;font-size:12px;color:#999">Гүйлгээний утга: <b>Wiksound</b></p>
-      <button class="btn btn-green" onclick="copyDonation()" style="width:100%;padding:12px">📋 Данс хуулах</button>
+      <button class="btn btn-dark" onclick="copyDonation()" style="width:100%;padding:12px">📋 Данс хуулах</button>
       <p id="copiedMsg" style="display:none;margin:10px 0 0;color:#c8ff2e;font-weight:700;font-size:13px">✅ Данс Хуулагдсан</p>
     </div>
     <div class="card legal-note" style="padding:18px">
@@ -316,6 +379,6 @@ dialog h2 { margin: 0; font-size: 22px; letter-spacing: -.025em; }
 </section>
 <p id="feedback" role="status"></p>
 <script src="wiksound-common.js"></script>
-<script src="wiksound.js?v=player"></script>
+<script src="wiksound.js?v=browse"></script>
 </body>
 </html>
