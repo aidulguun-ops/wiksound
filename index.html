@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#111115">
+<link rel="icon" type="image/svg+xml" href="brand/favicon.svg">
 <title>Wiksound — Монгол Meme Sound-ууд</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -41,8 +42,22 @@ button, summary { cursor: pointer; }
 .site-header { position: sticky; top: 0; z-index: 4; border-bottom: 1px solid var(--border); background: #151519; }
 .header-inner, main { max-width: 1120px; margin: 0 auto; padding-inline: 24px; }
 .header-inner { min-height: 76px; display: flex; align-items: center; gap: 24px; }
-.logo { color: var(--text); text-decoration: none; font-size: 24px; font-weight: 900; letter-spacing: -.06em; }
-.logo span { color: var(--accent); }
+.logo { display: grid; align-items: center; width: 180px; max-width: 100%; min-height: 44px; }
+.logo svg { display: block; width: 100%; }
+.logo .pulse, .logo .beats { transform-box: fill-box; transform-origin: center; }
+@keyframes logo-pulse {
+  0%, 50%, 100% { transform: scaleY(1); }
+  24% { transform: scaleY(.68); }
+  76% { transform: scaleY(.84); }
+}
+@keyframes logo-beats {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(2); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .logo.active .pulse { animation: logo-pulse .88s ease-in-out infinite; }
+  .logo.active .beats { animation: logo-beats .44s ease-in-out infinite; }
+}
 .search { position: relative; flex: 1; max-width: 450px; min-width: 0; }
 .search input {
   width: 100%;
@@ -295,7 +310,7 @@ dialog h2 { margin: 0; font-size: 22px; letter-spacing: -.025em; }
   body.has-player { --dock-space: calc(108px + env(safe-area-inset-bottom, 0px)); }
   .header-inner, main { padding-inline: 16px; }
   .header-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; padding-block: 8px; }
-  .logo { grid-column: 1; grid-row: 1; width: fit-content; }
+  .logo { grid-column: 1; grid-row: 1; width: min(100%, 165px); min-width: 0; }
   .header-actions { grid-column: 2; grid-row: 1; margin-left: 0; flex-wrap: nowrap; }
   .search { grid-column: 1 / -1; grid-row: 2; max-width: none; }
   .header-actions .btn { padding-inline: 10px; }
@@ -307,16 +322,14 @@ dialog h2 { margin: 0; font-size: 22px; letter-spacing: -.025em; }
   #playerVolume { display: none; }
 }
 @media (max-width: 440px) {
-  .logo { font-size: 20px; }
   .header-inner { gap: 6px; }
   .header-actions .btn { padding-inline: 8px; font-size: 12px; }
 }
-@media (max-width: 380px) {
+@media (max-width: 410px) {
   #randomBtn { width: 44px; font-size: 0; }
   .die { width: 19px; height: 19px; margin: 0; vertical-align: middle; }
 }
 @media (max-width: 350px) {
-  .logo { font-size: 18px; }
   .header-actions .btn { padding-inline: 6px; font-size: 11px; }
 }
 </style>
@@ -325,7 +338,15 @@ dialog h2 { margin: 0; font-size: 22px; letter-spacing: -.025em; }
 <a class="skip-link btn btn-green" href="#libraryTitle">Дууны жагсаалт руу очих</a>
 <header class="site-header">
   <div class="header-inner">
-    <a class="logo" href="./">WIK<span>SOUND</span></a>
+    <a class="logo" id="logo" href="./" aria-label="Wiksound нүүр хуудас">
+      <svg viewBox="0 6 512 92" aria-hidden="true">
+        <g fill="none" stroke="#C8FF2E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+          <use class="beats" href="brand/wiksound-logo.svg#beats"/>
+          <use class="pulse" href="brand/wiksound-logo.svg#pulse"/>
+        </g>
+        <use href="brand/wiksound-logo.svg#wordmark"/>
+      </svg>
+    </a>
     <div class="search" role="search" aria-label="Дууны сан">
       <input id="search" type="search" aria-label="Дуу хайх" placeholder="Дуу хайх… жишээ нь Сараа эгч">
       <button type="button" class="search-clear icon-button" id="clearSearch" aria-label="Хайлтыг цэвэрлэх" hidden>×</button>
@@ -471,6 +492,6 @@ dialog h2 { margin: 0; font-size: 22px; letter-spacing: -.025em; }
 </section>
 <p id="feedback" role="status"></p>
 <script src="wiksound-common.js"></script>
-<script src="wiksound.js?v=motion-1"></script>
+<script src="wiksound.js?v=brand-1"></script>
 </body>
 </html>

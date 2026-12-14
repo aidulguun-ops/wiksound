@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 6 512 92" role="img" aria-label="Wiksound">
+  <g fill="none" stroke="#C8FF2E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path id="beats" d="M7 52v10M113 52v10"/>
+    <path id="pulse" stroke-width="12" d="M21 65V46Q21 35 26 46L42 86 60 16 78 86 94 46Q99 35 99 46V65"/>
+  </g>
+  <g id="wordmark" transform="translate(143 32) skewX(-13)" fill="#F5F4F8" fill-rule="evenodd">
+    <path d="M0 0H13L18 23 24 0H36L41 23 47 0H60L48 44H35L30 23 24 44H11Z"/>
+    <path d="M64 0H77V44H64Z"/>
+    <path d="M82 0H95V16L110 0H126L106 21 127 44H110L95 27V44H82Z"/>
+    <g fill="#C8FF2E">
+      <path d="M169 0V11H145Q141 11 141 14Q141 17 145 17H155Q170 17 170 30Q170 44 155 44H129V33H153Q157 33 157 30Q157 27 153 27H143Q128 27 128 14Q128 0 143 0Z"/>
+      <path d="M190 0H202Q218 0 218 16V28Q218 44 202 44H190Q174 44 174 28V16Q174 0 190 0ZM192 11Q187 11 187 16V28Q187 33 192 33H200Q205 33 205 28V16Q205 11 200 11Z"/>
+      <path d="M223 0H236V27Q236 33 242 33H247Q253 33 253 27V0H266V28Q266 44 250 44H239Q223 44 223 28Z"/>
+      <path d="M271 44V0H284L302 23V0H315V44H302L284 21V44Z"/>
+      <path d="M320 0H345Q364 0 364 18V26Q364 44 345 44H320ZM333 11V33H344Q351 33 351 26V18Q351 11 344 11Z"/>
+    </g>
+  </g>
+</svg>

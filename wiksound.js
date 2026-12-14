@@ -285,7 +285,11 @@ async function playSound(sound, restart = false) {
 for (const eventName of ["play", "pause", "ended"]) audio.addEventListener(eventName, updatePlayButtons);
 audio.addEventListener("playing", recordPlay);
 for (const eventName of ["playing", "pause", "waiting", "ended", "error", "emptied"]) {
-  audio.addEventListener(eventName, () => byId("wave").classList.toggle("active", eventName === "playing"));
+  audio.addEventListener(eventName, () => {
+    const playing = eventName === "playing";
+    byId("wave").classList.toggle("active", playing);
+    byId("logo").classList.toggle("active", playing);
+  });
 }
 for (const eventName of ["loadedmetadata", "durationchange", "timeupdate"]) {
   audio.addEventListener(eventName, updateTimeline);
