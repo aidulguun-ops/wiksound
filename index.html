@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#111115">
 <link rel="icon" type="image/svg+xml" href="brand/favicon.svg">
-<title>Wiksound — Монгол Meme Sound-ууд</title>
+<title>Wiksound — Монгол meme sound-ууд</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
@@ -81,16 +81,16 @@ button, summary { cursor: pointer; }
 .btn-dark:hover:not(:disabled) { background: #303039; }
 main { padding-top: 32px; padding-bottom: 22px; }
 .library-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: var(--space); }
-.library-heading { margin: 0; font-size: clamp(26px, 4vw, 38px); font-weight: 800; letter-spacing: -.04em; line-height: 1.15; }
+.library-heading { margin: 0; font-size: clamp(21px, 3vw, 30px); font-weight: 750; letter-spacing: -.035em; line-height: 1.2; }
 .favorites-toggle[aria-pressed=true] { color: var(--accent); background: var(--accent-soft); border-color: #667b37; }
-.weekly-section { margin: 0 0 17px; padding: 12px 14px 6px; border: 1px solid var(--border); border-radius: var(--radius); background: #16161a; }
-.weekly-section h2 { margin: 0 0 8px; font-size: 17px; letter-spacing: -.02em; }
+.weekly-section { margin: 0 0 10px; padding: 10px 12px 4px; border: 1px solid var(--border); border-radius: 13px; background: #16161a; }
+.weekly-section h2 { margin: 0 0 5px; font-size: 15px; letter-spacing: -.02em; }
 .weekly-section p { margin: 0 0 8px; }
 .weekly-tracks {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(242px, calc((100% - 20px) / 3));
-  gap: 10px;
+  grid-auto-columns: minmax(200px, 1fr);
+  gap: 8px;
   overflow-x: auto;
   margin-inline: -4px;
   padding: 4px 4px 8px;
@@ -98,8 +98,9 @@ main { padding-top: 32px; padding-bottom: 22px; }
   scrollbar-color: #575762 transparent;
 }
 .weekly-track .play { background: #30392a; color: var(--accent); }
-.weekly-track .play:hover, .weekly-track .play.is-playing { background: var(--accent); color: #171a10; }
-.weekly-track .sound-info > a { font-size: 15px; }
+.weekly-track .play:hover, .weekly-track .play.is-playing { background-color: var(--accent); color: #171a10; }
+.weekly-track .sound-info > a { font-size: 14px; }
+.weekly-track .small { display: block; margin-top: 2px; font-size: 11px; }
 .pills {
   display: flex;
   gap: 6px;
@@ -133,21 +134,21 @@ main { padding-top: 32px; padding-bottom: 22px; }
 .muted { color: var(--muted); font-size: 13px; line-height: 1.55; }
 #count { margin: 0 0 10px; }
 #count:empty { display: none; }
-.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space); }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; }
 .grid-heading { grid-column: 1 / -1; margin: 12px 0 0; font-size: 16px; font-weight: 750; }
 .grid-heading:first-child { margin-top: 0; }
 .card, .sound { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
 .catalog-state { padding: 24px; }
 .catalog-state p { margin: 0; color: var(--muted); }
 .catalog-state .btn { margin-top: var(--space); }
-.sound { padding: 13px; min-width: 0; }
+.sound { padding: 9px 8px 9px 12px; min-width: 0; border-radius: 11px; }
 .sound:hover { border-color: #5a5a64; }
 .sound.playing { border-color: #819d37; background: var(--accent-soft); }
-.sound-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space); }
+.sound-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; }
 .sound-info { min-width: 0; }
 .panel-title { color: inherit; text-decoration: none; overflow-wrap: anywhere; }
 .panel-title:hover { text-decoration: underline; }
-.sound-info > a { display: block; width: fit-content; font-size: 17px; font-weight: 750; line-height: 1.25; }
+.sound-info > a { display: block; width: fit-content; font-size: 15px; font-weight: 650; line-height: 1.25; }
 .sound-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin-top: 5px; }
 .badge { color: #d0cfda; background: #292931; border-radius: 5px; padding: 2px 6px; font-size: 11px; }
 .small { color: var(--muted); font-size: 12px; }
@@ -163,13 +164,27 @@ main { padding-top: 32px; padding-bottom: 22px; }
   line-height: 1;
 }
 .play { border-radius: 50%; background: var(--accent); color: #171a10; font-size: 17px; }
-.play:hover { background: #d7ff68; }
+.play:hover { background-color: #d7ff68; }
 .play.is-playing::before { content: ""; width: 5px; height: 13px; border-inline: 3px solid currentColor; }
 .icon-button { background: transparent; color: var(--text); font-size: 20px; }
 .icon-button:hover, details[open] > .icon-button { background: #292931; border-color: var(--border); }
 .favorite-button { font-family: system-ui, sans-serif; font-size: 25px; }
 .favorite-button[aria-pressed=true] { color: var(--accent); }
 .sound-actions { display: flex; align-items: center; }
+.sound .sound-meta { margin-top: 3px; gap: 2px 7px; line-height: 1.35; }
+.sound .badge { padding: 0; background: none; color: var(--muted); }
+.sound .sound-date { font-size: 11px; }
+.sound .play, .sound .icon-button { width: 36px; height: 36px; }
+.sound .play { font-size: 14px; }
+.sound .icon-button { font-size: 17px; }
+.sound .icon-button:not([aria-pressed=true]) { color: #cdccd5; }
+.sound .favorite-button { font-size: 22px; }
+@media (any-pointer: coarse) {
+  .sound { padding: 6px; }
+  .sound-row { gap: 6px; }
+  .sound .play, .sound .icon-button { width: 44px; height: 44px; }
+  .sound .play { border: 4px solid transparent; background-clip: padding-box; }
+}
 .copy-control { position: relative; }
 .copy-status {
   position: absolute;
@@ -322,6 +337,7 @@ dialog h2 { margin: 0; font-size: 22px; letter-spacing: -.025em; }
   .sound:hover .play { transform: scale(1.07); }
 }
 @media (max-width: 760px) {
+  .weekly-tracks { grid-auto-columns: minmax(230px, 1fr); }
   .wave { order: 3; flex-basis: 100%; height: 24px; }
   html { scroll-padding-block-start: 122px; }
   body.has-player { --dock-space: calc(108px + env(safe-area-inset-bottom, 0px)); }
@@ -337,6 +353,10 @@ dialog h2 { margin: 0; font-size: 22px; letter-spacing: -.025em; }
   .player-inner { grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; }
   .player-timeline { grid-row: 2; grid-column: 1 / -1; padding-inline: 2px; }
   #playerVolume { display: none; }
+}
+@media (max-width: 490px) {
+  .library-heading { flex-basis: 100%; }
+  .wave { flex: 1; }
 }
 @media (max-width: 440px) {
   .header-inner { gap: 6px; }
@@ -383,7 +403,7 @@ dialog h2 { margin: 0; font-size: 22px; letter-spacing: -.025em; }
   <section id="detail" class="card" hidden aria-label="Сонгосон дуу"></section>
   <section aria-labelledby="libraryTitle">
     <div class="library-toolbar">
-      <h1 class="library-heading" id="libraryTitle" tabindex="-1">Монгол мемийн дуу</h1>
+      <h1 class="library-heading" id="libraryTitle" tabindex="-1">Монгол meme sound-ууд</h1>
       <div class="wave" id="wave" aria-hidden="true">
         <svg xmlns="http://www.w3.org/2000/svg">
           <pattern id="ribbon" width="240" height="100%" patternUnits="userSpaceOnUse" viewBox="0 0 240 54" preserveAspectRatio="none">
