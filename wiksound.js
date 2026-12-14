@@ -14,6 +14,10 @@ const weeklySection = byId("weeklySection");
 const weeklyNotice = byId("weeklyNotice");
 const weeklyTracks = byId("weeklyTracks");
 const favoritesToggle = byId("favoritesToggle");
+const randomButton = byId("randomBtn");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let rouletteTimer;
+let highlightedCard;
 const reportDialog = byId("reportDialog");
 const uploadDialog = byId("uploadDialog");
 const uploadForm = byId("uploadForm");
@@ -105,6 +109,7 @@ function favoriteButton(sound) {
       message += " Энэ үйлдэл зөвхөн нээлттэй хуудсанд хүчинтэй.";
     }
     updateFavorites();
+    button.classList.toggle("burst", !saved && !reducedMotion.matches);
     if (showFavorites) {
       const focused = document.activeElement === button;
       renderList();
@@ -115,6 +120,7 @@ function favoriteButton(sound) {
     notify(message);
   }, "icon-button favorite-button");
   button.dataset.favoriteSound = sound.public_id;
+  button.onanimationend = () => button.classList.remove("burst");
   button.setAttribute("aria-label", "Дуртай дуугаар тэмдэглэх · " + sound.title);
   updateFavoriteButton(button);
   return button;
@@ -224,6 +230,7 @@ function updateTimeline() {
 }
 
 function pausePlayback() {
+  cancelRoulette();
   playbackRequest++;
   playbackLoading = false;
   audio.pause();
@@ -277,6 +284,9 @@ async function playSound(sound, restart = false) {
 
 for (const eventName of ["play", "pause", "ended"]) audio.addEventListener(eventName, updatePlayButtons);
 audio.addEventListener("playing", recordPlay);
+for (const eventName of ["playing", "pause", "waiting", "ended", "error", "emptied"]) {
+  audio.addEventListener(eventName, () => byId("wave").classList.toggle("active", eventName === "playing"));
+}
 for (const eventName of ["loadedmetadata", "durationchange", "timeupdate"]) {
   audio.addEventListener(eventName, updateTimeline);
 }
@@ -526,6 +536,7 @@ function resetFilters() {
 }
 
 function renderList() {
+  cancelRoulette();
   favoritesToggle.setAttribute("aria-pressed", showFavorites);
   byId("favoritesMark").textContent = showFavorites ? "♥" : "♡";
   renderWeekly();
@@ -766,11 +777,47 @@ clearSearch.onclick = () => {
   updateSearch();
   search.focus();
 };
-byId("randomBtn").onclick = () => {
+function cancelRoulette() {
+  clearTimeout(rouletteTimer);
+  highlightedCard?.classList.remove("roulette");
+  highlightedCard = null;
+  randomButton.classList.remove("rolling");
+}
+
+randomButton.onclick = () => {
+  cancelRoulette();
   const sounds = filteredSounds();
   if (!sounds.length) return;
   const choices = sounds.length > 1 ? sounds.filter((sound) => sound.public_id !== currentSound?.public_id) : sounds;
-  playSound(choices[Math.floor(Math.random() * choices.length)], true);
+  const selected = choices[Math.floor(Math.random() * choices.length)];
+  if (reducedMotion.matches) return playSound(selected, true);
+
+  const winner = grid.querySelector('[data-play-sound="' + selected.public_id + '"]')?.closest(".sound");
+  if (!winner) return playSound(selected, true);
+  const visible = [...grid.querySelectorAll(".sound")].filter(card => {
+    const rect = card.getBoundingClientRect();
+    return rect.bottom > 0 && rect.top < innerHeight;
+  });
+  if (visible.length >= 2) randomButton.classList.add("rolling");
+  let step = 0;
+  function advance() {
+    highlightedCard?.classList.remove("roulette");
+    if (step === 5 || visible.length < 2 || reducedMotion.matches) {
+      playSound(selected, true);
+      if (!reducedMotion.matches) {
+        if (visible.length < 2) randomButton.classList.add("rolling");
+        winner.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        highlightedCard = winner;
+        winner.classList.add("roulette");
+        rouletteTimer = setTimeout(cancelRoulette, 560);
+      }
+      return;
+    }
+    highlightedCard = visible[step % visible.length];
+    highlightedCard.classList.add("roulette");
+    rouletteTimer = setTimeout(advance, 70 + 19 * step++);
+  }
+  advance();
 };
 renderPills();
 renderList();
