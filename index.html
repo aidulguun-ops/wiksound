@@ -3,67 +3,257 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101013">
 <title>Wiksound — Монгол Meme Sound-ууд</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:#0f0f14;color:#fff}
-header{padding:18px 20px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between;border-bottom:1px solid #26262e;position:sticky;top:0;background:#0f0f14;z-index:10}
-.logo{font-size:28px;font-weight:900;letter-spacing:1px}.logo span{color:#c8ff2e}
-.search{flex:1;min-width:220px;max-width:480px}.search input{width:100%;padding:12px 14px;border-radius:999px;border:1px solid #333;background:#1a1a22;color:#fff;font-size:15px;outline:none}
-main{max-width:1100px;margin:0 auto;padding:20px}
-.card{background:#1a1a22;border:1px solid #2a2a35;border-radius:18px;padding:18px}
-.muted{color:#aaa;font-size:13px;line-height:1.5}
-.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-.row input,.row select{padding:12px;border-radius:12px;border:1px solid #333;background:#101018;color:#fff;font-size:14px}
-.row input[type=text]{flex:2;min-width:200px}.row select{flex:1;min-width:150px}
-.btn{border:0;cursor:pointer;padding:12px 18px;border-radius:999px;font-weight:700;font-size:14px}
-.btn-green{background:#c8ff2e;color:#111}.btn-dark{background:#2a2a35;color:#fff}.btn:disabled{opacity:.5}
-.drop{margin-top:12px;border:2px dashed #444;border-radius:14px;padding:18px;text-align:center;color:#bbb;cursor:pointer}
-.drop.drag{border-color:#c8ff2e;color:#fff;background:#222a12}
-.pills{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.pill{padding:8px 14px;border-radius:999px;border:1px solid #333;background:#1a1a22;color:#ddd;cursor:pointer}.pill.active{background:#c8ff2e;color:#111;border-color:#c8ff2e;font-weight:700}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
-.sound{background:#1a1a22;border:1px solid #2a2a35;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
-.sound.playing{border-color:#c8ff2e}
-.play{width:56px;height:56px;border-radius:50%;border:0;background:#c8ff2e;font-size:22px;cursor:pointer}
-.badge{font-size:11px;background:#2a2a35;padding:4px 8px;border-radius:999px;color:#ccc}
-audio{width:100%} .top{display:flex;justify-content:space-between;align-items:start;gap:8px}
-.small{font-size:12px;color:#999} .actions{display:flex;gap:8px;flex-wrap:wrap} .actions button{background:#2a2a35;color:#fff;border:0;padding:7px 10px;border-radius:999px;cursor:pointer;font-size:12px}
-.setup{background:#fff3cd;color:#222;border-radius:14px;padding:14px;margin-bottom:16px;font-size:13px;line-height:1.6}
-.logo{color:inherit;text-decoration:none}
-#detail{margin-top:20px}
-#detail h1{margin:0}
-.panel-title{color:inherit;text-decoration:none}
-.panel-title:hover{text-decoration:underline}
-dialog{width:min(440px,calc(100% - 32px));border:1px solid #444;border-radius:16px;background:#1a1a22;color:#fff}
-dialog::backdrop{background:#000b}
-dialog label{display:block;margin-top:12px}
-dialog textarea,dialog select{width:100%;padding:8px;border-radius:8px;background:#101018;color:#fff;border:1px solid #444}
+:root {
+  color-scheme: dark;
+  --bg: #101013;
+  --surface: #19191f;
+  --border: #303038;
+  --text: #f5f4f8;
+  --muted: #b0afb9;
+  --accent: #c8ff2e;
+  --error: #ffaaa4;
+  --dock-space: 0px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  padding-bottom: var(--dock-space);
+}
+body.has-player { --dock-space: calc(94px + env(safe-area-inset-bottom, 0px)); }
+button, input, select, textarea { font: inherit; }
+button, summary { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.site-header { border-bottom: 1px solid var(--border); background: #131316; }
+.header-inner, main { max-width: 1120px; margin: 0 auto; padding-inline: 24px; }
+.header-inner { min-height: 76px; display: flex; align-items: center; gap: 24px; }
+.logo { color: var(--text); text-decoration: none; font-size: 24px; font-weight: 900; letter-spacing: -.06em; }
+.logo span { color: var(--accent); }
+.search { flex: 1; max-width: 440px; min-width: 0; }
+.search input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 9px 13px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 16px;
+}
+.header-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.btn { min-height: 44px; border: 1px solid transparent; border-radius: 11px; padding: 9px 14px; font-size: 14px; font-weight: 700; }
+.btn:disabled { opacity: .55; cursor: default; }
+.btn-green { background: var(--accent); color: #151810; }
+.btn-green:hover:not(:disabled) { background: #d7ff68; }
+.btn-dark { background: #24242b; color: var(--text); border-color: var(--border); }
+.btn-dark:hover:not(:disabled) { background: #303039; }
+main { padding-top: 34px; padding-bottom: 22px; }
+.library-heading { margin: 0 0 18px; font-size: clamp(26px, 4vw, 38px); letter-spacing: -.045em; line-height: 1.15; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.pill { min-height: 40px; border: 1px solid var(--border); border-radius: 999px; padding: 6px 13px; background: var(--surface); color: var(--text); font-size: 13px; }
+.pill:hover { border-color: #73737e; }
+.pill.active { color: var(--accent); background: #202615; border-color: #667b37; font-weight: 700; }
+.muted { color: var(--muted); font-size: 13px; line-height: 1.55; }
+#count { margin: 0 0 10px; }
+#count:empty { display: none; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.card, .sound { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; }
+.sound { padding: 12px; min-width: 0; }
+.sound:hover { border-color: #5a5a64; }
+.sound.playing { border-color: #819d37; background: #1d2218; }
+.sound-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.sound-info { min-width: 0; }
+.panel-title { color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+.panel-title:hover { text-decoration: underline; }
+.sound-info > a { display: block; font-size: 16px; font-weight: 740; line-height: 1.25; }
+.sound-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin-top: 5px; }
+.badge { color: #d0cfda; background: #292931; border-radius: 5px; padding: 2px 6px; font-size: 11px; }
+.small { color: var(--muted); font-size: 12px; }
+.play, .icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  line-height: 1;
+}
+.play { border-radius: 50%; background: var(--accent); color: #171a10; font-size: 17px; }
+.play:hover { background: #d7ff68; }
+.play.is-playing::before { content: ""; width: 5px; height: 13px; border-inline: 3px solid currentColor; }
+.icon-button { background: transparent; color: var(--text); font-size: 20px; }
+.icon-button:hover, details[open] > .icon-button { background: #292931; border-color: var(--border); }
+.sound-actions { display: flex; align-items: center; }
+.sound-menu { position: relative; }
+.sound-menu > summary { list-style: none; }
+.sound-menu > summary::-webkit-details-marker { display: none; }
+.menu-options {
+  position: absolute;
+  z-index: 2;
+  inset: calc(100% + 4px) 0 auto auto;
+  min-width: 134px;
+  padding: 4px;
+  background: #24242b;
+  border: 1px solid #454550;
+  border-radius: 10px;
+  box-shadow: 0 10px 24px #0007;
+}
+.menu-options button { display: block; width: 100%; min-height: 40px; border: 0; border-radius: 6px; padding: 7px 10px; background: transparent; color: inherit; text-align: left; }
+.menu-options button:hover { background: #393943; }
+#detail { margin-bottom: 26px; padding: 16px; }
+#detail h1 { margin: 0; font-size: clamp(22px, 4vw, 30px); overflow-wrap: anywhere; }
+.sound-source { margin: 12px 0 0; overflow-wrap: anywhere; }
+.site-notes { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.site-notes > div { min-width: min(100%, 240px); }
+#donation { flex: 0 1 280px; }
+.legal-note { flex: 1 1 350px; }
+
+.player {
+  position: fixed;
+  z-index: 5;
+  inset: auto 0 0;
+  padding: 10px 24px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: #1a1a20;
+  border-top: 1px solid #454550;
+  box-shadow: 0 -8px 26px #0004;
+}
+.player-inner { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr) auto; gap: 14px; align-items: center; max-width: 1072px; margin: 0 auto; }
+.player-track, .player-controls, .player-timeline { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.player-track { gap: 12px; }
+.player-track .play { flex-shrink: 0; }
+.player-title { font-size: 14px; font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.player-timeline span { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.player input[type=range] { min-width: 0; accent-color: var(--accent); }
+#playerSeek { flex: 1; height: 36px; }
+#playerVolume { width: 68px; }
+#feedback {
+  position: fixed;
+  z-index: 6;
+  right: 20px;
+  bottom: calc(var(--dock-space) + 12px);
+  max-width: calc(100% - 40px);
+  margin: 0;
+  padding: 10px 14px;
+  color: var(--text);
+  background: #303039;
+  border: 1px solid #51515d;
+  border-radius: 9px;
+  font-size: 14px;
+  pointer-events: none;
+}
+#feedback:empty { padding: 0; border: 0; }
+
+dialog { width: min(480px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 20px; border: 1px solid #494953; border-radius: 16px; background: #1b1b21; color: var(--text); }
+dialog::backdrop { background: #08080bc9; }
+dialog h2 { margin: 0; font-size: 22px; letter-spacing: -.025em; }
+.dialog-heading, .dialog-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dialog-actions { justify-content: flex-end; }
+.dialog-heading .icon-button { flex-shrink: 0; }
+.form-field { min-width: 0; }
+.form-field > label, #reportForm label { display: block; margin-bottom: 5px; font-size: 13px; font-weight: 700; }
+#reportForm label { margin-top: 12px; }
+.form-field input, dialog textarea, dialog select { width: 100%; min-height: 44px; padding: 8px 11px; border: 1px solid #454550; border-radius: 9px; background: #121217; color: var(--text); font-size: 16px; }
+.form-field input[aria-invalid=true], .drop[aria-invalid=true] { border-color: var(--error); }
+.upload-fields { display: grid; gap: 12px; margin: 14px 0; }
+.drop { display: grid; gap: 4px; width: 100%; min-height: 80px; padding: 12px; border: 1px dashed #676773; border-radius: 10px; background: #15151a; color: var(--text); text-align: center; overflow-wrap: anywhere; }
+.drop:hover:not(:disabled), .drop.drag { border-color: var(--accent); background: #242b18; }
+.form-error { margin: 5px 0 0; color: var(--error); font-size: 13px; line-height: 1.4; }
+.form-error:empty, #uploadStatus:empty, #reportStatus:empty { margin: 0; }
+.upload-status { margin: 0 0 10px; }
+#uploadStatus[data-error] { color: var(--error); }
+
+@media (max-width: 760px) {
+  .header-inner, main { padding-inline: 16px; }
+  .header-inner { gap: 8px 12px; flex-wrap: wrap; padding-block: 10px; }
+  .search { order: 1; flex-basis: 100%; max-width: none; }
+  .header-actions .btn { padding-inline: 10px; }
+  main { padding-top: 22px; }
+  .grid { grid-template-columns: 1fr; }
+  .pills { flex-wrap: nowrap; overflow-x: auto; padding: 3px; margin-inline: -3px; scrollbar-width: thin; }
+  .pill { flex: 0 0 auto; }
+  .player { padding: 8px 14px calc(6px + env(safe-area-inset-bottom, 0px)); }
+  .player-inner { grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; }
+  .player-timeline { grid-row: 2; grid-column: 1 / -1; padding-inline: 2px; }
+  #playerSeek { height: 27px; }
+  #playerVolume { display: none; }
+}
+@media (max-width: 420px) {
+  .logo { font-size: 20px; }
+  .header-inner { gap: 6px; }
+  .header-actions .btn { padding-inline: 8px; font-size: 12px; }
+}
+@media (max-width: 350px) {
+  .logo { font-size: 18px; }
+  .header-actions .btn { padding-inline: 6px; font-size: 11px; }
+}
 </style>
 </head>
 <body>
-<header>
-  <a class="logo" href="./">WIK<span>SOUND</span></a>
-  <div class="search"><input id="search" type="search" aria-label="Дуу хайх" placeholder="Дуу хайх... жишээ: Сараа эгч"></div>
-  <button class="btn btn-green" id="randomBtn">🎲 Санамсаргүй</button>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="./">WIK<span>SOUND</span></a>
+    <div class="search"><input id="search" type="search" aria-label="Дуу хайх" placeholder="Дуу хайх… жишээ нь Сараа эгч"></div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-dark" id="randomBtn">Санамсаргүй</button>
+      <button type="button" class="btn btn-green" id="openUpload">+ Дуу оруулах</button>
+    </div>
+  </div>
 </header>
 <main>
   <section id="detail" class="card" hidden aria-label="Сонгосон дуу"></section>
-  <p id="feedback" class="muted" role="status"></p>
-
-  <section id="upload" class="card">
-    <h2 style="margin:0 0 6px">🎤 Дуу оруулах</h2>
-    <div class="muted">MP3 / WAV / OGG — 10MB хүртэл. Файл амжилттай ормогц дуу нийтлэгдэнэ.<br>Дуу оруулснаар та хариуцлагыг өөрөө хүлээхээ зөвшөөрч байна.</div>
-    <div class="drop" id="drop" role="button" tabindex="0">📁 Энд дарж файл сонгох, эсвэл чирж авчрах<br><span id="fileName" class="small">Файл сонгогдоогүй</span></div>
-    <input type="file" id="fileInput" accept=".mp3,.wav,.ogg" hidden>
-    <div class="row">
-      <input type="text" id="titleInput" maxlength="120" aria-label="Дууны нэр" placeholder="Дууны нэр — жишээ: Сараа эгч ирхээр...">
-      <select id="catInput" aria-label="Ангилал"><option value="Сонгодог meme">Сонгодог meme</option><option value="Хөөмий / Дуу">Хөөмий / Дуу</option><option value="Кино">Кино</option><option value="Спорт">Спорт</option><option value="Reaction">Reaction</option><option value="Бусад">Бусад</option></select>
-      <input type="text" id="sourceInput" maxlength="500" placeholder="Эх сурвалж (линк эсвэл тайлбар)" aria-label="Эх сурвалж">
-      <input type="text" id="keywordsInput" maxlength="300" placeholder="Түлхүүр үг (заавал биш)" aria-label="Түлхүүр үг">
-      <button class="btn btn-green" id="uploadBtn">Дуу оруулах</button>
-    </div>
-    <div id="uploadStatus" role="status" class="muted" style="margin-top:10px"></div>
+  <section aria-labelledby="libraryTitle">
+    <h1 class="library-heading" id="libraryTitle">Монгол мемийн дуу</h1>
+    <div class="pills" id="pills" aria-label="Дууны ангилал"></div>
+    <p id="count" class="muted" role="status"></p>
+    <div class="grid" id="grid"></div>
   </section>
+
+  <dialog id="uploadDialog" aria-labelledby="uploadTitle">
+    <form id="uploadForm" novalidate>
+      <div class="dialog-heading">
+        <h2 id="uploadTitle">Дуу оруулах</h2>
+        <button type="button" class="icon-button" id="closeUpload" aria-label="Хаах">×</button>
+      </div>
+      <p id="fileHint" class="muted">MP3, WAV эсвэл OGG. 10 МБ хүртэл.</p>
+      <button type="button" id="drop" class="drop" aria-describedby="fileHint fileError">
+        <strong>Файл сонгох эсвэл энд чирэх</strong>
+        <span class="small" id="fileName">Файл сонгогдоогүй</span>
+      </button>
+      <input type="file" id="fileInput" accept=".mp3,.wav,.ogg" hidden>
+      <p id="fileError" class="form-error" role="status"></p>
+      <div class="upload-fields">
+        <div class="form-field">
+          <label for="titleInput">Дууны нэр</label>
+          <input type="text" id="titleInput" maxlength="120" required aria-describedby="titleError">
+          <p id="titleError" class="form-error" role="status"></p>
+        </div>
+        <div class="form-field">
+          <label for="catInput">Ангилал</label>
+          <select id="catInput"><option value="Сонгодог meme">Сонгодог meme</option><option value="Хөөмий / Дуу">Хөөмий / Дуу</option><option value="Кино">Кино</option><option value="Спорт">Спорт</option><option value="Reaction">Reaction</option><option value="Бусад">Бусад</option></select>
+        </div>
+        <div class="form-field">
+          <label for="sourceInput">Эх сурвалж</label>
+          <input type="text" id="sourceInput" maxlength="500" placeholder="Линк эсвэл тайлбар" required aria-describedby="sourceError">
+          <p id="sourceError" class="form-error" role="status"></p>
+        </div>
+        <div class="form-field">
+          <label for="keywordsInput">Түлхүүр үг <span class="small">(заавал биш)</span></label>
+          <input type="text" id="keywordsInput" maxlength="300">
+        </div>
+      </div>
+      <p class="muted">Файл амжилттай ормогц дуу нийтлэгдэнэ. Дуу оруулснаар агуулгын хариуцлагыг хүлээн зөвшөөрнө.</p>
+      <p id="uploadStatus" class="muted upload-status" role="status"></p>
+      <div class="dialog-actions"><button type="submit" class="btn btn-green" id="uploadBtn">Нийтлэх</button></div>
+    </form>
+  </dialog>
 
   <dialog id="reportDialog" aria-labelledby="reportTitle">
     <form id="reportForm">
@@ -82,13 +272,8 @@ dialog textarea,dialog select{width:100%;padding:8px;border-radius:8px;backgroun
       <button type="button" id="cancelReport" class="btn btn-dark">Хаах</button>
     </form>
   </dialog>
-  <div class="pills" id="pills"></div>
-  <div id="count" class="muted" style="margin-bottom:12px"></div>
-  <div class="grid" id="grid"></div>
-
-  <!-- DONATION 30% + АНХААРУУЛГА 70% -->
-  <div style="margin-top:32px;display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start">
-    <div id="donation" style="flex:0 0 30%;min-width:240px;background:#1a1a22;border:1px solid #2a2a35;border-radius:16px;padding:18px;text-align:center">
+  <div class="site-notes">
+    <div id="donation" class="card" style="padding:18px;text-align:center">
       <h3 style="margin:0 0 6px">🧡 DONATION</h3>
       <p class="muted" style="margin:0 0 12px">Wiksound-ыг дэмжээрэй.<br>Шинэ дуу нэмэхэд тусална.</p>
       <p style="margin:0;font-size:13px;color:#ccc">БОГД банк</p>
@@ -98,7 +283,7 @@ dialog textarea,dialog select{width:100%;padding:8px;border-radius:8px;backgroun
       <button class="btn btn-green" onclick="copyDonation()" style="width:100%;padding:12px">📋 Данс хуулах</button>
       <p id="copiedMsg" style="display:none;margin:10px 0 0;color:#c8ff2e;font-weight:700;font-size:13px">✅ Данс Хуулагдсан</p>
     </div>
-    <div style="flex:1;min-width:280px;background:#14141c;border:1px solid #2a2a35;border-radius:16px;padding:18px">
+    <div class="card legal-note" style="padding:18px">
       <p style="font-size:13px;line-height:1.75;color:#aaa;margin:0"><b style="color:#fff">⚖️ Анхааруулга / Хариуцлагаас татгалзах:</b><br><br>
       Wiksound нь зөвхөн хэрэглэгчдийн оруулсан богино дууны файлуудыг байршуулах платформ юм. Сайт дээр байршсан бүх дууны файл, нэр, агуулгыг тухайн дууг оруулсан хэрэглэгч өөрөө хариуцна. Сайт болон сайтын зохиогч нь хэрэглэгчдийн оруулсан дууны агуулга, үнэн зөв байдал, хууль ёсны байдал, зохиогчийн эрх зөрчсөн эсэхэд ямар нэгэн хариуцлага хүлээхгүй.<br><br>
       Хэрвээ таны зохиогчийн эрхтэй дуу зөвшөөрөлгүй байршсан гэж үзвэл бидэнд мэдэгдэнэ үү — шалгасны дараа тухайн файлыг устгана. Дуу оруулснаар та тухайн дууг байршуулах эрхтэй гэдгээ, мөн хариуцлагыг өөрөө хүлээхээ зөвшөөрч байгаа гэж үзнэ.<br><br>
@@ -110,7 +295,27 @@ dialog textarea,dialog select{width:100%;padding:8px;border-radius:8px;backgroun
     <p class="muted" style="font-size:12px;margin:0">Wiksound — Монгол meme sound-ууд • © 2026 Wiksound • Made with 💛 in Mongolia</p>
   </footer>
 </main>
+<section class="player" id="playerBar" aria-label="Дуу тоглуулагч" hidden>
+  <audio id="playerAudio" preload="none"></audio>
+  <div class="player-inner">
+    <div class="player-track">
+      <button type="button" class="play" id="playerToggle" aria-label="Тоглуулах">▶</button>
+      <div class="player-title" id="playerTitle"></div>
+    </div>
+    <div class="player-timeline">
+      <span id="playerElapsed" aria-hidden="true">0:00</span>
+      <input type="range" id="playerSeek" min="0" max="1" step="0.1" value="0" aria-label="Дууны явц" disabled>
+      <span id="playerDuration" aria-hidden="true">0:00</span>
+    </div>
+    <div class="player-controls">
+      <button type="button" class="icon-button" id="playerMute" aria-label="Дууг хаах">🔈</button>
+      <input type="range" id="playerVolume" min="0" max="1" step="0.05" value="1" aria-label="Дууны хэмжээ">
+      <button type="button" class="icon-button" id="playerClose" aria-label="Тоглуулагчийг хаах">×</button>
+    </div>
+  </div>
+</section>
+<p id="feedback" role="status"></p>
 <script src="wiksound-common.js"></script>
-<script src="wiksound.js"></script>
+<script src="wiksound.js?v=player"></script>
 </body>
 </html>
