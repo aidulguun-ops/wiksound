@@ -1,1 +1,71 @@
-
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wiksound Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:system-ui,Arial;background:#0f0f14;color:#fff;padding:20px}
+.wrap{max-width:900px;margin:0 auto}
+h1{margin:0 0 6px}.muted{color:#aaa;font-size:13px;line-height:1.5}
+.card{background:#1a1a22;border:1px solid #2a2a35;border-radius:16px;padding:16px;margin-top:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input{padding:12px;border-radius:12px;border:1px solid #333;background:#101018;color:#fff;font-size:14px;flex:1;min-width:180px}
+.btn{border:0;cursor:pointer;padding:10px 16px;border-radius:999px;font-weight:700;font-size:13px}
+.btn-green{background:#c8ff2e;color:#111}.btn-dark{background:#2a2a35;color:#fff}.btn-red{background:#ff4444;color:#fff}.btn-blue{background:#3b82f6;color:#fff}
+.sound{background:#1a1a22;border:1px solid #2a2a35;border-radius:14px;padding:14px;margin-top:12px}
+.sound.playing{border-color:#c8ff2e}
+.badge{font-size:11px;background:#2a2a35;padding:4px 8px;border-radius:999px;color:#ccc}
+audio{width:100%;margin-top:8px}
+.lock{text-align:center;padding:60px 20px}.lock input{max-width:260px;text-align:center;font-size:18px;letter-spacing:4px}
+label{display:block;margin-top:8px}
+input{max-width:100%}
+.status{min-height:1.5em}
+.btn:disabled{opacity:.5}
+.card h2{margin:0}
+.report{margin:12px 0;padding:12px;border-left:2px solid #777}
+a{color:#c8ff2e}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Wiksound Admin</h1>
+  <p><a href="./">Wiksound руу буцах</a></p>
+  <form id="login" class="card">
+    <label for="email">Имэйл</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="password">Нууц үг</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button id="loginBtn" class="btn btn-green" type="submit">Нэвтрэх</button>
+  </form>
+  <p id="status" class="muted status" role="status"></p>
+  <section id="admin" hidden>
+    <div class="row">
+      <button id="refresh" class="btn btn-green" type="button">Шинэчлэх</button>
+      <button id="logout" class="btn btn-dark" type="button">Гарах</button>
+    </div>
+    <section class="card" aria-labelledby="queueTitle">
+      <h2 id="queueTitle">Шалгах дуу</h2>
+      <div id="queue"></div>
+    </section>
+    <section class="card" aria-labelledby="reportsTitle">
+      <h2 id="reportsTitle">Ирсэн мэдэгдэл</h2>
+      <div id="reports"></div>
+    </section>
+    <section class="card" aria-labelledby="catalogTitle">
+      <h2 id="catalogTitle">Нийтэлсэн дуу</h2>
+      <label for="search">Дуу хайх</label>
+      <input id="search" type="search">
+      <div id="catalog"></div>
+    </section>
+    <section id="cleanupSection" class="card" aria-labelledby="cleanupTitle" hidden>
+      <h2 id="cleanupTitle">Цэвэрлэх илгээлт</h2>
+      <div id="cleanup"></div>
+    </section>
+  </section>
+</main>
+<script src="wiksound-common.js"></script>
+<script src="wiksound-admin.js"></script>
+</body>
+</html>

@@ -29,30 +29,59 @@ main{max-width:1100px;margin:0 auto;padding:20px}
 audio{width:100%} .top{display:flex;justify-content:space-between;align-items:start;gap:8px}
 .small{font-size:12px;color:#999} .actions{display:flex;gap:8px;flex-wrap:wrap} .actions button{background:#2a2a35;color:#fff;border:0;padding:7px 10px;border-radius:999px;cursor:pointer;font-size:12px}
 .setup{background:#fff3cd;color:#222;border-radius:14px;padding:14px;margin-bottom:16px;font-size:13px;line-height:1.6}
+.logo{color:inherit;text-decoration:none}
+#detail{margin-top:20px}
+#detail h1{margin:0}
+.panel-title{color:inherit;text-decoration:none}
+.panel-title:hover{text-decoration:underline}
+dialog{width:min(440px,calc(100% - 32px));border:1px solid #444;border-radius:16px;background:#1a1a22;color:#fff}
+dialog::backdrop{background:#000b}
+dialog label{display:block;margin-top:12px}
+dialog textarea,dialog select{width:100%;padding:8px;border-radius:8px;background:#101018;color:#fff;border:1px solid #444}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo">WIK<span>SOUND</span></div>
-  <div class="search"><input id="search" placeholder="Дуу хайх... жишээ: Сараа эгч"></div>
+  <a class="logo" href="./">WIK<span>SOUND</span></a>
+  <div class="search"><input id="search" type="search" aria-label="Дуу хайх" placeholder="Дуу хайх... жишээ: Сараа эгч"></div>
   <button class="btn btn-green" id="randomBtn">🎲 Санамсаргүй</button>
 </header>
 <main>
-  <div id="setupWarn" class="setup" style="display:none">⚠️ Supabase холбогдоогүй байна. SUPABASE_URL болон SUPABASE_ANON_KEY-г шалгаарай.</div>
+  <section id="detail" class="card" hidden aria-label="Сонгосон дуу"></section>
+  <p id="feedback" class="muted" role="status"></p>
 
-  <section class="card">
+  <section id="upload" class="card">
     <h2 style="margin:0 0 6px">🎤 Дуу оруулах</h2>
-    <div class="muted">MP3 / WAV / OGG — 10MB хүртэл. Оруулсан дуу бүх хүнд харагдана.<br>Дуу оруулснаар та хариуцлагыг өөрөө хүлээхээ зөвшөөрч байна.</div>
-    <div class="drop" id="drop">📁 Энд дарж файл сонгох, эсвэл чирж авчрах<br><span id="fileName" class="small">Файл сонгогдоогүй</span></div>
-    <input type="file" id="fileInput" accept="audio/*" hidden>
+    <div class="muted">MP3 / WAV / OGG — 10MB хүртэл. Админ шалгаж баталсны дараа дуу нийтлэгдэнэ.<br>Дуу оруулснаар та хариуцлагыг өөрөө хүлээхээ зөвшөөрч байна.</div>
+    <div class="drop" id="drop" role="button" tabindex="0">📁 Энд дарж файл сонгох, эсвэл чирж авчрах<br><span id="fileName" class="small">Файл сонгогдоогүй</span></div>
+    <input type="file" id="fileInput" accept=".mp3,.wav,.ogg" hidden>
     <div class="row">
-      <input type="text" id="titleInput" placeholder="Дууны нэр — жишээ: Сараа эгч ирхээр...">
-      <select id="catInput"><option value="Сонгодог meme">Сонгодог meme</option><option value="Хөөмий / Дуу">Хөөмий / Дуу</option><option value="Кино">Кино</option><option value="Спорт">Спорт</option><option value="Reaction">Reaction</option><option value="Бусад">Бусад</option></select>
-      <button class="btn btn-green" id="uploadBtn">Upload хийх</button>
+      <input type="text" id="titleInput" maxlength="120" aria-label="Дууны нэр" placeholder="Дууны нэр — жишээ: Сараа эгч ирхээр...">
+      <select id="catInput" aria-label="Ангилал"><option value="Сонгодог meme">Сонгодог meme</option><option value="Хөөмий / Дуу">Хөөмий / Дуу</option><option value="Кино">Кино</option><option value="Спорт">Спорт</option><option value="Reaction">Reaction</option><option value="Бусад">Бусад</option></select>
+      <input type="text" id="sourceInput" maxlength="500" placeholder="Эх сурвалж (линк эсвэл тайлбар)" aria-label="Эх сурвалж">
+      <input type="text" id="keywordsInput" maxlength="300" placeholder="Түлхүүр үг (заавал биш)" aria-label="Түлхүүр үг">
+      <button class="btn btn-green" id="uploadBtn">Шалгуулахаар илгээх</button>
     </div>
-    <div id="uploadStatus" class="muted" style="margin-top:10px"></div>
+    <div id="uploadStatus" role="status" class="muted" style="margin-top:10px"></div>
   </section>
 
+  <dialog id="reportDialog" aria-labelledby="reportTitle">
+    <form id="reportForm">
+      <h2 id="reportTitle">Дууны талаар мэдэгдэх</h2>
+      <label for="reportReason">Шалтгаан</label>
+      <select id="reportReason" required>
+        <option value="copyright">Зохиогчийн эрх</option>
+        <option value="duplicate">Давхардсан дуу</option>
+        <option value="inappropriate">Зохисгүй агуулга</option>
+        <option value="other">Бусад</option>
+      </select>
+      <label for="reportNote">Дэлгэрэнгүй (заавал биш)</label>
+      <textarea id="reportNote" maxlength="500" rows="4"></textarea>
+      <p id="reportStatus" role="status"></p>
+      <button type="submit" class="btn btn-green">Илгээх</button>
+      <button type="button" id="cancelReport" class="btn btn-dark">Хаах</button>
+    </form>
+  </dialog>
   <div class="pills" id="pills"></div>
   <div id="count" class="muted" style="margin-bottom:12px"></div>
   <div class="grid" id="grid"></div>
@@ -81,36 +110,7 @@ audio{width:100%} .top{display:flex;justify-content:space-between;align-items:st
     <p class="muted" style="font-size:12px;margin:0">Wiksound — Монгол meme sound-ууд • © 2026 Wiksound • Made with 💛 in Mongolia</p>
   </footer>
 </main>
-<script>
-const SUPABASE_URL = "https://fbdsawpsijehxywagnnl.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_Q3cBy07j6m7FPW5N79-6Cw_ZbDW791_";
-const BUCKET = "sounds";
-const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-let allSounds = []; let activeCat = "Бүгд"; let currentAudio=null, currentId=null;
-const cats = ["Бүгд","Сонгодог meme","Хөөмий / Дуу","Кино","Спорт","Reaction","Бусад"];
-const grid = document.getElementById('grid'); const pillsEl = document.getElementById('pills');
-if (SUPABASE_ANON_KEY.includes("YOUR_")) document.getElementById('setupWarn').style.display="block";
-function renderPills(){ pillsEl.innerHTML = cats.map(c=>`<button class="pill ${c===activeCat?'active':''}" onclick="setCat('${c}')">${c}</button>`).join(''); }
-function setCat(c){ activeCat=c; renderPills(); render(); } window.setCat=setCat;
-function filtered(){ const q=document.getElementById('search').value.toLowerCase(); return allSounds.filter(s=>(activeCat==="Бүгд"||s.category===activeCat)&&s.title.toLowerCase().includes(q)); }
-function render(){
-  const list=filtered(); document.getElementById('count').textContent=list.length+" дуу байна";
-  if(!list.length){ grid.innerHTML="<div class='muted'>Дуу алга. Эхний дууг оруулаарай.</div>"; return; }
-  grid.innerHTML=list.map(s=>`<div class="sound ${s.id===currentId?'playing':''}"><div class="top"><span class="badge">${s.category||'Бусад'}</span><span class="small">${new Date(s.created_at).toLocaleDateString('mn-MN')}</span></div><b>${escapeHtml(s.title)}</b><button class="play" onclick="togglePlay('${s.id}','${s.file_url}')">▶</button><audio controls preload="none" src="${s.file_url}"></audio><div class="actions"><button onclick="copyLink('${s.file_url}')">🔗 Линк хуулах</button><a href="${s.file_url}" download style="text-decoration:none"><button>⬇ Татах</button></a></div></div>`).join('');
-}
-function escapeHtml(t){ return t.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
-function togglePlay(id,url){ if(currentAudio&&currentId===id){currentAudio.pause();currentAudio=null;currentId=null;render();return;} if(currentAudio) currentAudio.pause(); currentAudio=new Audio(url); currentId=id; currentAudio.play(); currentAudio.onended=()=>{currentId=null;render();}; render(); } window.togglePlay=togglePlay;
-async function copyLink(u){ try{ await navigator.clipboard.writeText(u); alert("Линк хууллаа!"); }catch(e){ prompt("Линк:",u); } } window.copyLink=copyLink;
-function copyDonation(){ var acc="11003800 8099119955"; navigator.clipboard.writeText(acc).then(function(){ var m=document.getElementById('copiedMsg'); if(m) m.style.display='block'; setTimeout(function(){ if(m) m.style.display='none'; },3000); }); } window.copyDonation=copyDonation;
-async function loadSounds(){ const {data,error}=await client.from('sounds').select('*').order('created_at',{ascending:false}); if(error){ grid.innerHTML="<div class='muted'>Алдаа: "+error.message+"</div>"; return; } allSounds=data||[]; render(); }
-let selectedFile=null; const drop=document.getElementById('drop'); const fileInput=document.getElementById('fileInput');
-drop.onclick=()=>fileInput.click(); fileInput.onchange=()=>setFile(fileInput.files[0]);
-drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag');}; drop.ondragleave=()=>drop.classList.remove('drag'); drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');setFile(e.dataTransfer.files[0]);};
-function setFile(f){ if(!f) return; selectedFile=f; document.getElementById('fileName').textContent=f.name+" ("+(f.size/1024).toFixed(0)+" KB)"; }
-document.getElementById('uploadBtn').onclick=async()=>{ const title=document.getElementById('titleInput').value.trim(); const category=document.getElementById('catInput').value; const status=document.getElementById('uploadStatus'); if(!selectedFile){status.textContent="⚠️ Эхлээд файл сонгоорой.";return;} if(!title){status.textContent="⚠️ Дууны нэрээ бичээрэй.";return;} if(selectedFile.size>10*1024*1024){status.textContent="⚠️ 10MB-аас их файл болохгүй.";return;} status.textContent="⏳ Upload хийж байна..."; const ext=selectedFile.name.split('.').pop(); const fileName=Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext; const {error:upErr}=await client.storage.from(BUCKET).upload(fileName,selectedFile); if(upErr){status.textContent="❌ Алдаа: "+upErr.message;return;} const {data:pub}=client.storage.from(BUCKET).getPublicUrl(fileName); const {error:dbErr}=await client.from('sounds').insert([{title,category,file_url:pub.publicUrl,file_name:fileName}]); if(dbErr){status.textContent="❌ DB алдаа: "+dbErr.message;return;} status.textContent="✅ Амжилттай нэмлээ!"; document.getElementById('titleInput').value=""; selectedFile=null; document.getElementById('fileName').textContent="Файл сонгогдоогүй"; loadSounds(); };
-document.getElementById('search').oninput=render;
-document.getElementById('randomBtn').onclick=()=>{ const list=filtered(); if(!list.length) return; const s=list[Math.floor(Math.random()*list.length)]; togglePlay(s.id,s.file_url); };
-renderPills(); loadSounds();
-</script>
+<script src="wiksound-common.js"></script>
+<script src="wiksound.js"></script>
 </body>
 </html>
