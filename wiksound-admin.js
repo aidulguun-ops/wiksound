@@ -126,7 +126,7 @@ function soundEditor(sound) {
   const card = element("article", null, "sound");
   card.append(element("strong", sound.title), element("p", sound.category || "Бусад", "muted"));
   const buttons = element("div", null, "row");
-  if (sound.status === "pending" || sound.status === "published") {
+  if (sound.status === "published") {
     const fields = element("div", null, "row");
     const inputs = [
       ["title", "Нэр", 120], ["source", "Эх сурвалж", 500], ["keywords", "Түлхүүр үг", 300],
@@ -158,18 +158,9 @@ function soundEditor(sound) {
         await refresh();
       })
     );
-    if (sound.status === "pending") {
-      buttons.append(adminAction("Баталж нийтлэх", async () => {
-        const values = changes();
-        if (!values.source) throw new Error("Эх сурвалжийг бичнэ үү.");
-        await updateSound(sound, { ...values, status: "published" });
-        await refresh();
-      }, "btn btn-green"));
-    }
     card.append(fields, player);
   }
-  const removeLabel = sound.status === "pending" ? "Татгалзаж устгах" : "Устгах";
-  buttons.append(adminAction(removeLabel, () => removeSound(sound), "btn btn-red"));
+  buttons.append(adminAction("Устгах", () => removeSound(sound), "btn btn-red"));
   card.append(buttons);
   return card;
 }
@@ -182,10 +173,8 @@ function renderCatalog() {
 }
 
 function render() {
-  const pending = sounds.filter((sound) => sound.status === "pending");
-  byId("queue").replaceChildren(...(pending.length
-    ? pending.map(soundEditor) : [element("p", "Хүлээгдэж буй дуу алга.", "muted")]));
   const cleanup = sounds.filter((sound) => sound.status === "removed"
+    || sound.status === "pending"
     || (sound.status === "uploading" && Date.now() - Date.parse(sound.created_at) > 86400000));
   byId("cleanupSection").hidden = !cleanup.length;
   byId("cleanup").replaceChildren(...cleanup.map(soundEditor));

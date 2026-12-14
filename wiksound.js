@@ -200,6 +200,7 @@ async function loadCatalog() {
   try {
     allSounds = await readPages(() => client.from("sounds").select(soundFields)
       .eq("status", "published").order("created_at", { ascending: false }).order("public_id"));
+    loadFailed = false;
   } catch {
     loadFailed = true;
   } finally {
@@ -213,7 +214,7 @@ byId("reportForm").onsubmit = async (event) => {
   const button = event.submitter;
   const status = byId("reportStatus");
   button.disabled = true;
-  status.textContent = "Илгээж байна…";
+  status.textContent = "Дуу оруулж байна…";
   try {
     const { error } = await client.rpc("wiksound_report_sound", {
       sound_key: reportSound.public_id,
@@ -287,11 +288,13 @@ uploadButton.onclick = async () => {
       .upload(filename, selectedFile, { contentType: audioTypes[extension], upsert: false });
     const { error: finishError } = await client.rpc("wiksound_finish_sound", { sound_key: submission.key });
     if (finishError) throw uploadError || finishError;
-    status.textContent = "Илгээлээ. Админ баталсны дараа дуу нийтлэгдэнэ.";
+    status.textContent = "Дуу нийтлэгдлээ.";
     selectedFile = null;
     submission = null;
     inputs.filter((input) => input.tagName === "INPUT").forEach((input) => { input.value = ""; });
     byId("fileName").textContent = "Файл сонгогдоогүй";
+    await loadCatalog();
+    renderList();
   } catch {
     status.textContent = "Дууг илгээж чадсангүй. Дахин оролдоорой.";
   } finally {
