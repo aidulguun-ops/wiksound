@@ -224,6 +224,7 @@ function updateTimeline() {
   seek.disabled = !duration;
   seek.max = String(duration || 1);
   seek.value = String(elapsed);
+  seek.style.setProperty("--fill", (duration ? 100 * elapsed / duration : 0) + "%");
   seek.setAttribute("aria-valuetext", timeLabel(elapsed) + " / " + timeLabel(duration));
   byId("playerElapsed").textContent = timeLabel(elapsed);
   byId("playerDuration").textContent = timeLabel(duration);
@@ -257,6 +258,7 @@ async function playSound(sound, restart = false) {
   playerBar.hidden = false;
   document.body.classList.add("has-player");
   byId("playerTitle").textContent = sound.title;
+  byId("playerTitle").title = sound.title;
   playbackLoading = true;
   updatePlayButtons();
 
@@ -310,9 +312,10 @@ byId("playerMute").onclick = () => {
 audio.addEventListener("volumechange", () => {
   const silent = audio.muted || audio.volume === 0;
   const mute = byId("playerMute");
-  mute.textContent = silent ? "🔇" : "🔈";
+  mute.classList.toggle("silent", silent);
   mute.setAttribute("aria-label", silent ? "Дууг нээх" : "Дууг хаах");
   volume.value = String(audio.volume);
+  volume.style.setProperty("--fill", 100 * audio.volume + "%");
 });
 playerToggle.onclick = () => { if (currentSound) playSound(currentSound); };
 byId("playerClose").onclick = () => {
