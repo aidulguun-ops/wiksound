@@ -232,10 +232,38 @@ main { padding-top: 32px; padding-bottom: 22px; }
 .sound-source { margin: 16px 0 0; overflow-wrap: anywhere; }
 .sound-source a { text-decoration: underline; text-underline-offset: 3px; }
 .detail-message { margin: 0; }
-.site-notes { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-.site-notes > div { min-width: min(100%, 240px); }
-#donation { flex: 0 1 280px; }
-.legal-note { flex: 1 1 350px; }
+.site-notes { margin-top: 20px; border-radius: 12px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.site-notes p, .site-notes h2, .site-footer p { margin: 0; }
+.site-notes h2, .legal-note summary { font-size: 13px; font-weight: 650; color: var(--text); }
+#donation { display: grid; grid-template-columns: 1fr auto auto; gap: 10px 24px; align-items: center; padding: 13px 16px; }
+#donation h2 { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+#donation svg { color: var(--accent); }
+.account-number { font-size: 15px; font-weight: 650; color: var(--text); font-variant-numeric: tabular-nums; user-select: all; }
+.copy-account { display: grid; }
+.copy-account .btn, #copiedMsg { grid-area: 1 / 1; min-height: 36px; padding: 8px 12px; border-radius: 8px; font-size: 12px; }
+#copiedMsg { display: none; align-self: center; text-align: center; color: var(--accent); background: var(--accent-soft); pointer-events: none; }
+.legal-note { border-top: 1px solid var(--border); padding: 0 16px 11px; }
+.legal-note summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; list-style: none; }
+.legal-note summary::-webkit-details-marker { display: none; }
+.legal-note summary::after { content: ""; flex: none; width: 7px; height: 7px; margin-right: 4px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.legal-note details[open] summary::after { transform: rotate(225deg); }
+.legal-note summary:hover { color: var(--accent); }
+.legal-note details p { margin-bottom: 8px; max-width: 100ch; font-size: 13px; }
+.site-footer { padding-top: 14px; text-align: center; font-size: 12px; color: var(--muted); line-height: 1.6; }
+@media (max-width: 850px) {
+  #donation { grid-template-columns: 1fr auto; gap: 10px; padding: 12px; }
+  .donation-intro { grid-column: 1 / -1; }
+  .legal-note { padding-inline: 12px; }
+}
+@media (max-width: 355px) {
+  #donation { grid-template-columns: 1fr; }
+}
+@media (max-width: 440px) {
+  .legal-note summary { font-size: 12px; }
+}
+@media (any-pointer: coarse) {
+  .copy-account .btn, #copiedMsg { min-height: 44px; padding-block: 12px; }
+}
 
 .player {
   position: fixed;
@@ -485,27 +513,39 @@ dialog h2 { margin: 0; font-size: 22px; letter-spacing: -.025em; }
       <button type="button" id="cancelReport" class="btn btn-dark">Хаах</button>
     </form>
   </dialog>
-  <div class="site-notes">
-    <div id="donation" class="card" style="padding:18px;text-align:center">
-      <h3 style="margin:0 0 6px">🧡 DONATION</h3>
-      <p class="muted" style="margin:0 0 12px">Wiksound-ыг дэмжээрэй.<br>Шинэ дуу нэмэхэд тусална.</p>
-      <p style="margin:0;font-size:13px;color:#ccc">БОГД банк</p>
-      <p style="margin:6px 0;font-size:18px;font-weight:900;letter-spacing:.5px">11003800 8099119955</p>
-      <p style="margin:0;font-size:13px">Баянмөнх Дөлгөөн</p>
-      <p style="margin:6px 0 12px;font-size:12px;color:#999">Гүйлгээний утга: <b>Wiksound</b></p>
-      <button class="btn btn-dark" onclick="copyDonation()" style="width:100%;padding:12px">📋 Данс хуулах</button>
-      <p id="copiedMsg" style="display:none;margin:10px 0 0;color:#c8ff2e;font-weight:700;font-size:13px">✅ Данс Хуулагдсан</p>
-    </div>
-    <div class="card legal-note" style="padding:18px">
-      <p style="font-size:13px;line-height:1.75;color:#aaa;margin:0"><b style="color:#fff">⚖️ Анхааруулга / Хариуцлагаас татгалзах:</b><br><br>
-      Wiksound нь зөвхөн хэрэглэгчдийн оруулсан богино дууны файлуудыг байршуулах платформ юм. Сайт дээр байршсан бүх дууны файл, нэр, агуулгыг тухайн дууг оруулсан хэрэглэгч өөрөө хариуцна. Сайт болон сайтын зохиогч нь хэрэглэгчдийн оруулсан дууны агуулга, үнэн зөв байдал, хууль ёсны байдал, зохиогчийн эрх зөрчсөн эсэхэд ямар нэгэн хариуцлага хүлээхгүй.<br><br>
-      Хэрвээ таны зохиогчийн эрхтэй дуу зөвшөөрөлгүй байршсан гэж үзвэл бидэнд мэдэгдэнэ үү — шалгасны дараа тухайн файлыг устгана. Дуу оруулснаар та тухайн дууг байршуулах эрхтэй гэдгээ, мөн хариуцлагыг өөрөө хүлээхээ зөвшөөрч байгаа гэж үзнэ.<br><br>
-      Бүх дууны зохиогчийн эрх нь тухайн эрх эзэмшигчид хамаарна.</p>
+  <div class="site-notes card">
+    <section id="donation" aria-labelledby="donationTitle">
+      <div class="donation-intro">
+        <h2 id="donationTitle">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M12 21 3.6 12.6C-2 6.7 6 0 12 6c6-6 14 0.7 8.4 6.6Z"/>
+          </svg>
+          Donation
+        </h2>
+        <p>Wiksound-ыг дэмжээрэй. Шинэ дуу нэмэхэд тусална.</p>
+      </div>
+      <div>
+        <p>БОГД банк · Баянмөнх Дөлгөөн</p>
+        <p class="account-number">11003800 8099119955</p>
+        <p>Гүйлгээний утга: <b>Wiksound</b></p>
+      </div>
+      <div class="copy-account">
+        <button type="button" class="btn btn-dark" onclick="copyDonation()">Данс хуулах</button>
+        <p id="copiedMsg" role="status">Хууллаа ✓</p>
+      </div>
+    </section>
+    <div class="legal-note">
+      <details>
+        <summary>Анхааруулга / Хариуцлагаас татгалзах</summary>
+        <p>Wiksound нь зөвхөн хэрэглэгчдийн оруулсан богино дууны файлуудыг байршуулах платформ юм. Сайт дээр байршсан бүх дууны файл, нэр, агуулгыг тухайн дууг оруулсан хэрэглэгч өөрөө хариуцна. Сайт болон сайтын зохиогч нь хэрэглэгчдийн оруулсан дууны агуулга, үнэн зөв байдал, хууль ёсны байдал, зохиогчийн эрх зөрчсөн эсэхэд ямар нэгэн хариуцлага хүлээхгүй.</p>
+        <p>Хэрвээ таны зохиогчийн эрхтэй дуу зөвшөөрөлгүй байршсан гэж үзвэл бидэнд мэдэгдэнэ үү — шалгасны дараа тухайн файлыг устгана. Дуу оруулснаар та тухайн дууг байршуулах эрхтэй гэдгээ, мөн хариуцлагыг өөрөө хүлээхээ зөвшөөрч байгаа гэж үзнэ.</p>
+      </details>
+      <p>Бүх дууны зохиогчийн эрх нь тухайн эрх эзэмшигчид хамаарна.</p>
     </div>
   </div>
 
-  <footer style="margin-top:24px;border-top:1px solid #2a2a35;padding:20px 0 10px;text-align:center">
-    <p class="muted" style="font-size:12px;margin:0">Wiksound — Монгол meme sound-ууд • © 2026 Wiksound • Made with 💛 in Mongolia</p>
+  <footer class="site-footer">
+    <p>Wiksound — Монгол meme sound-ууд • © 2026 Wiksound • Made with 💛 in Mongolia</p>
   </footer>
 </main>
 <section class="player" id="playerBar" aria-label="Дуу тоглуулагч" hidden>
