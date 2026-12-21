@@ -442,6 +442,58 @@ dialog h2 { margin: 0; font-size: 22px; letter-spacing: -.025em; }
 @media (max-width: 350px) {
   .header-actions .btn { padding-inline: 6px; font-size: 11px; }
 }
+
+/* Wikbanner */
+.wb-promo {
+  display: grid; grid-template-columns: 1fr 46%; align-items: center;
+  margin: -12px 0 26px; overflow: hidden; isolation: isolate;
+  background: radial-gradient(ellipse at 30% 150%, #38266075, transparent 66%), linear-gradient(110deg,#191a2c,#23262e 70%);
+  border: 1px solid #393a50; border-radius: 18px;
+}
+.wb-info { padding: 22px 0 24px 28px; }
+.wb-info h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 28px; letter-spacing: -.04em; }
+.wb-info h2 span { font-size: 12px; font-weight: 600; letter-spacing: 0; color: #cbc5ed; border: 1px solid #494660; border-radius: 6px; padding: 3px 7px; }
+.wb-info p { margin: 8px 0 17px; color: #dfdfea; font-size: 15px; line-height: 1.5; max-width: 450px; }
+.wb-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.wb-links a { display: inline-flex; justify-content: center; align-items: center; gap: 8px; text-decoration: none; }
+.wb-more { display:inline-flex; align-items:center; gap:6px; border:0; background:none; padding:0; color: #cdcbdc; font-size: 13px; min-height: 36px; }
+.wb-more:hover { color: white; text-decoration: underline; }
+.wb-demo { display: grid; justify-items: center; background: transparent; border: 0; color: white; padding: 0 18px 14px 8px; width: 100%; }
+.wb-demo:focus-visible { outline-offset: -4px; }
+.wb-demo img { display:block; width: 100%; height:auto; max-width: 420px; mask-image: radial-gradient(ellipse 71% 73%, black 64%, transparent 100%); }
+.wb-play { display:flex; align-items:center; gap:8px; font-weight:600; font-size:13px; margin-top:-1px; }
+.wb-play svg { width: 28px; height: 28px; padding: 7px; background: white; color: #171722; border-radius:50%; }
+.wb-play small { color:#c9c9d7; font-size:12px; font-variant-numeric:tabular-nums; }
+.wb-demo:hover .wb-play svg { background:var(--accent); }
+.wb-modal { width:min(910px,96vw); padding:16px; }
+.wb-modal form { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
+.wb-modal h2 { font-size:18px; }
+.wb-modal video { width:100%; max-height:62dvh; display:block; background:#101825; border-radius:10px; }
+.wb-modal p { font-size:13px; color:var(--muted); margin:10px 0 0; }
+@media(max-width: 900px) {
+  .wb-info { padding: 18px 0 18px 20px; }
+  .wb-info p { font-size:14px; }
+  .wb-demo { padding-right:10px; }
+}
+@media(max-width: 730px) {
+  .wb-promo { grid-template-columns:1fr; margin:0 0 20px; }
+  .wb-info { padding:16px 16px 0; }
+  .wb-info h2 { font-size:24px; }
+  .wb-info p { margin:5px 0 12px; max-width:none; }
+  .wb-links { gap: 4px 12px; }
+  .wb-links .btn { padding-inline:11px; font-size:13px; }
+  .wb-demo { padding: 6px 12px 14px; }
+  .wb-demo img { max-width: 320px; }
+}
+.wb-details { width:min(490px,94vw); padding:20px; }
+.wb-details p { font-size:15px; line-height:1.5; }
+.wb-details strong { color:var(--text); }
+.wb-details a { display:inline-block; color:var(--accent); margin-top:16px; font-size:14px; }
+@media(max-width:360px) {
+ .wb-links .btn { font-size:12px; padding-inline:8px; }
+ .wb-links { gap:8px; }
+ .wb-more { font-size:12px; }
+}
 </style>
 </head>
 <body>
@@ -480,6 +532,35 @@ dialog h2 { margin: 0; font-size: 22px; letter-spacing: -.025em; }
   </div>
 </header>
 <main>
+  <section class="wb-promo" aria-labelledby="wbTitle" id="wikbanner">
+    <div class="wb-info">
+      <h2 id="wbTitle"><img src="wikbanner/mark.webp" width="40" height="40" alt="">Wikbanner <span>v4.1.3</span></h2>
+      <p>CS2-д өрсөлдөгчөө унагах бүрд дэлгэц дээр эффект гаргаж, сонгосон дуугаа тоглуулаарай.</p>
+      <div class="wb-links">
+        <a class="btn btn-green" href="https://github.com/aidulguun-ops/Wikbanner/releases/download/v4.1.3/Wikbanner-Setup-4.1.3.exe" title="Windows x64 · EXE · 98 МБ">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Windows-д татах
+        </a>
+        <button type="button" class="wb-more" aria-haspopup="dialog" aria-controls="wbDetails">Дэлгэрэнгүй <span aria-hidden="true">›</span></button>
+      </div>
+    </div>
+    <button class="wb-demo" type="button" aria-haspopup="dialog" aria-controls="wbVideo">
+      <img src="wikbanner/dragon.webp" width="864" height="320" alt="">
+      <span class="wb-play"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 1 15 8 4 15Z"/></svg>Жишээ үзэх <small>0:10</small></span>
+    </button>
+  </section>
+  <dialog class="wb-modal wb-details" id="wbDetails" aria-labelledby="wbDetailsTitle">
+    <form method="dialog"><h2 id="wbDetailsTitle">Wikbanner · Windows x64</h2><button class="btn btn-dark">Хаах</button></form>
+    <p>Wikbanner нь CS2 тоглох үед Headshot, Double Kill, ACE зэрэг мөчийг дуу, хөдөлгөөнт эффектээр харуулна.</p>
+    <p><strong>FREE</strong> · Үндсэн 6 эффект ашиглаж, тоглолтын статистикаа харж, сангийн багцуудыг дуу, дүрстэй нь туршина.</p>
+    <p><strong>PRO</strong> · Сангаас бүтэн багц татаж, өөрийн дуу, зураг, тунгалаг WebM видео ашиглан дэлгэц дээрх байршлыг тохируулна.</p>
+    <p>Эхлэхийн тулд Wikbanner-ийг суулгаж, CS2-той холбоод эффектээ сонгоорой.</p>
+    <a href="https://github.com/aidulguun-ops/Wikbanner/releases/tag/v4.1.3" target="_blank" rel="noopener">GitHub дээр хувилбарын мэдээлэл үзэх ↗</a>
+  </dialog>
+  <dialog class="wb-modal" id="wbVideo" aria-labelledby="wbVideoTitle">
+    <form method="dialog"><h2 id="wbVideoTitle">Wikbanner · CS2 эффектүүд</h2><button class="btn btn-dark">Хаах</button></form>
+    <video controls playsinline preload="none" data-src="wikbanner/demo.mp4" aria-label="Дөрвөн эффектийн дуут жишээ"></video>
+    <p>PRO багцууд · Лууны гал · Монгол Харваач · Crimson Ronin · Void Rift</p>
+  </dialog>
   <section id="detail" class="card" hidden aria-label="Сонгосон дуу"></section>
   <section aria-labelledby="libraryTitle">
     <div class="library-toolbar">
@@ -628,5 +709,29 @@ dialog h2 { margin: 0; font-size: 22px; letter-spacing: -.025em; }
 <p id="feedback" role="status"></p>
 <script src="wiksound-common.js"></script>
 <script src="wiksound.js?v=player-1"></script>
+<script>
+(() => {
+  const modal = document.getElementById("wbVideo");
+  document.querySelector(".wb-more").addEventListener("click", () => document.getElementById("wbDetails").showModal());
+  const clip = modal.querySelector("video");
+  document.querySelector(".wb-demo").addEventListener("click", () => {
+    if (typeof pausePlayback === "function") pausePlayback();
+    else document.getElementById("playerAudio")?.pause();
+    if (!clip.hasAttribute("src")) clip.src = clip.dataset.src;
+    modal.showModal();
+    clip.play().catch(() => {});
+  });
+  modal.addEventListener("close", () => {
+    clip.pause();
+    clip.currentTime = 0;
+  });
+  modal.addEventListener("click", event => {
+    if (event.target !== modal) return;
+    const rect = modal.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right ||
+        event.clientY < rect.top || event.clientY > rect.bottom) modal.close();
+  });
+})();
+</script>
 </body>
 </html>
