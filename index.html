@@ -534,11 +534,11 @@ dialog h2 { margin: 0; font-size: 22px; letter-spacing: -.025em; }
 <main>
   <section class="wb-promo" aria-labelledby="wbTitle" id="wikbanner">
     <div class="wb-info">
-      <h2 id="wbTitle"><img src="wikbanner/mark.webp" width="40" height="40" alt="">Wikbanner <span>v4.1.3</span></h2>
+      <h2 id="wbTitle"><img src="wikbanner/mark.webp" width="40" height="40" alt="">Wikbanner <span id="wbVersion" hidden></span></h2>
       <p>CS2-д өрсөлдөгчөө унагах бүрд дэлгэц дээр эффект гаргаж, сонгосон дуугаа тоглуулаарай.</p>
       <div class="wb-links">
-        <a class="btn btn-green" href="https://github.com/aidulguun-ops/Wikbanner/releases/download/v4.1.3/Wikbanner-Setup-4.1.3.exe" title="Windows x64 · EXE · 98 МБ">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Windows-д татах
+        <a id="wbDownload" class="btn btn-green" href="https://github.com/aidulguun-ops/Wikbanner/releases/latest" title="GitHub Releases">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span id="wbDownloadLabel">GitHub дээр үзэх</span>
         </a>
         <button type="button" class="wb-more" aria-haspopup="dialog" aria-controls="wbDetails">Дэлгэрэнгүй <span aria-hidden="true">›</span></button>
       </div>
@@ -554,7 +554,7 @@ dialog h2 { margin: 0; font-size: 22px; letter-spacing: -.025em; }
     <p><strong>FREE</strong> · Үндсэн 6 эффект ашиглаж, тоглолтын статистикаа харж, сангийн багцуудыг дуу, дүрстэй нь туршина.</p>
     <p><strong>PRO</strong> · Сангаас бүтэн багц татаж, өөрийн дуу, зураг, тунгалаг WebM видео ашиглан дэлгэц дээрх байршлыг тохируулна.</p>
     <p>Эхлэхийн тулд Wikbanner-ийг суулгаж, CS2-той холбоод эффектээ сонгоорой.</p>
-    <a href="https://github.com/aidulguun-ops/Wikbanner/releases/tag/v4.1.3" target="_blank" rel="noopener">GitHub дээр хувилбарын мэдээлэл үзэх ↗</a>
+    <a id="wbRelease" href="https://github.com/aidulguun-ops/Wikbanner/releases/latest" target="_blank" rel="noopener">GitHub дээр хувилбарын мэдээлэл үзэх ↗</a>
   </dialog>
   <dialog class="wb-modal" id="wbVideo" aria-labelledby="wbVideoTitle">
     <form method="dialog"><h2 id="wbVideoTitle">Wikbanner · CS2 эффектүүд</h2><button class="btn btn-dark">Хаах</button></form>
@@ -733,5 +733,6 @@ dialog h2 { margin: 0; font-size: 22px; letter-spacing: -.025em; }
   });
 })();
 </script>
+<script defer src="wikbanner/release.js"></script>
 </body>
 </html>
